@@ -317,13 +317,36 @@ de 100% sobre a previsão do mês.
 ## Contribuição individual
 
 O roteiro pede ao menos um commit de cada integrante no repositório (por exemplo, o
-`.env.example`, o script de carga ou a documentação). Os artefatos desta aula estão prontos:
+`.env.example`, o script de carga ou a documentação). A metodologia adotada pela equipe
+**não exige commit individual de cada integrante em cada entrega**. Ela exige que **toda
+mudança passe pela revisão dos demais membros no Pull Request** que reúne os commits. Essa
+regra vem de dois documentos do projeto:
+
+- **Plano de Trabalho (AV1), seção "Metodologia de desenvolvimento e governança":** "Toda
+  integração relevante ocorrerá por Pull Request revisado por pelo menos um integrante
+  diferente do autor". A Definition of Done do mesmo plano inclui a "revisão por outro
+  integrante".
+- **Decisão do PO na DL-10 (24/11/2026), item 1** (`docs/decisoes/README.md`): o PO executa
+  o pente fino e "os outros dois integrantes revisam os PRs. A rastreabilidade continua no
+  GitHub: cada mudança entra por PR, com revisão e CI".
+
+Por isso, a rastreabilidade individual desta entrega fica no Pull Request:
+
+- quem é o autor dos commits;
+- quais integrantes revisaram, com os pedidos de ajuste e a aprovação registrados no GitHub;
+- o CI verde antes do merge.
+
+A Tabela de Contribuição Individual do PDF final usa esses registros: autoria, revisão e
+merge de cada PR. A autoria individual por commit continua valendo onde o Plano a prevê: nos
+módulos autorais da AV4, cada um em branch própria com os commits do respectivo autor.
+
+A **proteção da branch `main`** proposta no Desafio 1.3 (PR obrigatório, 1 aprovação e CI)
+transforma essa regra combinada em regra imposta pelo GitHub.
+
+Os artefatos desta aula, que vão no PR, são:
 
 - `.env.example` e `.gitleaksignore` na raiz;
 - nesta pasta, o gancho `pre-commit`, os scripts, o `nginx-blindado.conf` e este relatório.
-
-A divisão dos commits entre os integrantes fica com a equipe, para a Tabela de Contribuição
-Individual.
 
 ## Arquivos
 
