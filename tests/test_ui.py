@@ -213,6 +213,20 @@ class TestRodape(unittest.TestCase):
         self.assertIn("Fonte: Microdados do ENEM 2019 a 2022, INEP", texto)
         self.assertNotIn("conferidos em", texto)
 
+    def test_rodape_mostra_versao_do_app_quando_definida(self):
+        with mock.patch.dict("os.environ", {"RADAR_VERSAO": "v3"}), \
+                mock.patch.object(ui, "_versao_dos_dados", return_value=None), \
+                mock.patch.object(ui.st, "html") as html:
+            ui.rodape()
+        self.assertIn("Versão do app: v3.", html.call_args[0][0])
+
+    def test_rodape_sem_versao_do_app_fica_como_antes(self):
+        with mock.patch.dict("os.environ", {"RADAR_VERSAO": ""}), \
+                mock.patch.object(ui, "_versao_dos_dados", return_value=None), \
+                mock.patch.object(ui.st, "html") as html:
+            ui.rodape()
+        self.assertNotIn("Versão do app", html.call_args[0][0])
+
     def test_com_manifesto_mostra_data_e_commit(self):
         with mock.patch.object(ui, "_versao_dos_dados", return_value=("16/11/2026", "abcdef1")), \
                 mock.patch.object(ui.st, "html") as html:

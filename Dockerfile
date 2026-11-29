@@ -17,6 +17,13 @@ COPY .streamlit/config.toml .streamlit/config.toml
 COPY app app
 COPY scripts scripts
 
+# Versao mostrada no rodape do app e no rotulo da imagem (Aula 7). Fica depois do
+# pip install para que trocar a versao nao reinstale as dependencias:
+#   docker build --build-arg RADAR_VERSAO=v3 -t radar-enem-app:v3 .
+ARG RADAR_VERSAO=""
+ENV RADAR_VERSAO=${RADAR_VERSAO}
+LABEL org.opencontainers.image.version=${RADAR_VERSAO}
+
 RUN useradd --create-home radar
 USER radar
 

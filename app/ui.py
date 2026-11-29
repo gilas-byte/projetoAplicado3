@@ -12,6 +12,7 @@ exibicao (DL-04, item 8); perto das pontas o app mostra so o texto.
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections.abc import Mapping
 from datetime import datetime
@@ -507,6 +508,11 @@ def rodape() -> None:
         quando, commit = versao
         texto += f" Dados agregados conferidos em {quando}"
         texto += f" (código {commit})." if commit else "."
+    # Versao da imagem Docker (Aula 7 de Computacao em Nuvem). Fora do container a variavel
+    # nao existe e o rodape fica como antes.
+    versao_app = os.environ.get("RADAR_VERSAO", "").strip()
+    if versao_app:
+        texto += f" Versão do app: {versao_app}."
     st.html(f'<p class="r-rodape">{escape(texto)}</p>')
 
 
