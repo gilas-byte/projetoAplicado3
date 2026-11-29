@@ -1,0 +1,9 @@
+# Camada da Aula 13 sobre a pilha da Aula 11, sem alterar os arquivos daquela aula.
+# Uso, a partir da raiz do repositório:
+#   docker compose -f Computação-em-Nuvem/aula11-redes/radar-enem-rede/docker-compose.yml \
+#                  -f Computação-em-Nuvem/aula13-blindagem/compose.blindagem.yml up -d
+# Os caminhos relativos valem a partir da pasta do primeiro arquivo (aula11-redes/radar-enem-rede).
+services:
+  radar-proxy:
+    volumes: !override
+      - ../../aula13-blindagem/nginx-blindado.conf:/etc/nginx/conf.d/default.conf:ro

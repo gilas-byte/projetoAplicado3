@@ -1,0 +1,28 @@
+#!/bin/sh
+# Barreira de segredos antes do commit (Aula 13, Desafio 1.1).
+# Procura chaves, tokens e senhas nos arquivos preparados para commit (git add) e aborta
+# o commit se encontrar algum. Usa o gitleaks local, se existir, ou a imagem Docker oficial.
+#
+# Instalar:   cp "Computação-em-Nuvem/aula13-blindagem/pre-commit" .git/hooks/pre-commit
+#             chmod +x .git/hooks/pre-commit
+# Remover:    rm .git/hooks/pre-commit
+# Falso positivo comprovado: registrar a impressão digital em .gitleaksignore, com motivo.
+
+raiz=$(git rev-parse --show-toplevel) || exit 1
+
+if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks protect --staged --source="$raiz" --no-banner --no-color --verbose --redact
+elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    docker run --rm -v "$raiz:/repo" -w /repo zricethezav/gitleaks:latest \
+        protect --staged --source=/repo --no-banner --no-color --verbose --redact
+else
+    # Sem verificador, o commit não passa: é melhor parar do que deixar um segredo escapar.
+    echo "pre-commit: gitleaks e Docker indisponíveis; commit bloqueado." >&2
+    echo "Instale o gitleaks ou inicie o Docker (só em emergência: git commit --no-verify)." >&2
+    exit 1
+fi
+status=$?
+if [ "$status" -ne 0 ]; then
+    echo "pre-commit: possível segredo nos arquivos preparados; commit abortado." >&2
+fi
+exit "$status"

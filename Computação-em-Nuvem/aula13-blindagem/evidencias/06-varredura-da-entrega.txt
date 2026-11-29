@@ -1,0 +1,16 @@
+# Varredura dos arquivos desta entrega antes do commit
+
+$ docker run --rm -v "$(pwd):/repo" zricethezav/gitleaks:latest dir /repo/Computação-em-Nuvem/aula13-blindagem
+10:52PM INF scanned ~26913 bytes (26.91 KB) in 30.1ms
+10:52PM INF no leaks found
+[saída 0]
+
+$ docker run --rm -v "$(pwd):/repo" zricethezav/gitleaks:latest dir /repo/.env.example
+10:52PM INF scanned ~878 bytes (878 bytes) in 5.11ms
+10:52PM INF no leaks found
+[saída 0]
+
+$ docker run --rm -v "$(pwd):/repo" zricethezav/gitleaks:latest dir /repo/.gitleaksignore
+10:52PM INF scanned ~515 bytes (515 bytes) in 4.85ms
+10:52PM INF no leaks found
+[saída 0]

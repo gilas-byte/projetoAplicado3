@@ -1,0 +1,57 @@
+# Desafio 1.1: barreira pre-commit e prova de fogo
+
+$ cp Computação-em-Nuvem/aula13-blindagem/pre-commit .git/hooks/pre-commit
+[saída 0]
+
+$ chmod +x .git/hooks/pre-commit
+[saída 0]
+
+$ ls -l .git/hooks/pre-commit
+-rwxrwxr-x 1 vinicius_joacir vinicius_joacir 1377 nov 29 19:52 .git/hooks/pre-commit
+[saída 0]
+
+## Prova 1: a chave do roteiro (AKIAIOSFODNN7EXAMPLE), num clone descartável
+## Se ela passar, o commit fica só no clone, que é apagado.
+
+$ echo "AWS_SECRET=AKIAIOSFODNN7EXAMPLE" > teste_vazamento.txt && git add teste_vazamento.txt
+
+$ git commit -m "teste segredo"
+10:52PM INF 0 commits scanned.
+10:52PM INF scanned ~32 bytes (32 bytes) in 51.5ms
+10:52PM INF no leaks found
+[atividades-computacao-em-nuvem 9bfef59] teste segredo
+ 1 file changed, 1 insertion(+)
+ create mode 100644 teste_vazamento.txt
+[saída 0]
+(o commit PASSOU: é a chave de exemplo da documentação da AWS, que o gitleaks ignora de propósito)
+
+## Prova 2: chave falsa no mesmo formato, gerada ao acaso, NESTE repositório
+
+$ echo "AWS_SECRET=AKIA****************" > teste_vazamento.txt   # 16 caracteres aleatórios
+
+$ git add teste_vazamento.txt
+[saída 0]
+
+$ git commit -m "teste segredo"
+Finding:     REDACTED
+Secret:      REDACTED
+RuleID:      aws-access-token
+Entropy:     3.821928
+File:        teste_vazamento.txt
+Line:        1
+Fingerprint: teste_vazamento.txt:aws-access-token:1
+
+10:52PM INF 0 commits scanned.
+10:52PM INF scanned ~32 bytes (32 bytes) in 58.9ms
+10:52PM WRN leaks found: 1
+pre-commit: possível segredo nos arquivos preparados; commit abortado.
+[saída 1]
+(nenhum commit criado: HEAD continua em e5f325c)
+
+## Limpeza do teste (comando do roteiro)
+
+$ git reset HEAD teste_vazamento.txt && rm teste_vazamento.txt
+
+$ git status --short --untracked-files=no
+[saída 0]
+(vazio: nada preparado nem alterado)

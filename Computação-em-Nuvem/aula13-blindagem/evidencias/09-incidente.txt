@@ -1,0 +1,132 @@
+# Desafio 2.2: incidente simulado. Falha sorteada e injetada por sabotar.sh, sem revelar qual; diagnóstico às cegas.
+
+[19:55:11] Estado antes da sabotagem
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:8082/_stcore/health
+HTTP 200
+[saída 0]
+
+[19:55:16] DETECTAR: health check pelo proxy
+$ curl -s -i --max-time 10 http://localhost:8082/_stcore/health
+HTTP/1.1 200 OK
+Server: nginx/1.31.8
+Date: Sun, 29 Nov 2026 22:55:16 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 2
+Connection: keep-alive
+cache-control: no-cache
+set-cookie: _streamlit_xsrf=2|bbab622b|37a15dddaff06e506f6567897251b6ab|1795992916; Path=/; SameSite=Lax
+X-Proxy-Layer: frontend-net-dmz
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: frame-ancestors 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+ok[saída 0]
+
+[19:55:16] DETECTAR: contêineres
+$ docker ps --filter name=radar-enem --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+NAMES                STATUS                   PORTS
+radar-enem-proxy     Up 5 minutes             127.0.0.1:8082->80/tcp
+radar-enem-backend   Up 2 minutes (healthy)   8501/tcp
+radar-enem-db        Up 6 minutes             5432/tcp
+[saída 0]
+
+[19:55:25] INVESTIGAR: estado, OOM, código de saída e limite de memória do backend
+$ docker inspect --format '{{.State.Status}} | OOM={{.State.OOMKilled}} | Exit={{.State.ExitCode}} | Paused={{.State.Paused}} | Memory={{.HostConfig.Memory}} | Reinícios={{.RestartCount}}' radar-enem-backend
+running | OOM=false | Exit=0 | Paused=false | Memory=209715200 | Reinícios=0
+[saída 0]
+
+[19:55:25] INVESTIGAR: consumo atual
+$ docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}' radar-enem-backend
+NAME                 CPU %     MEM USAGE / LIMIT   MEM %
+radar-enem-backend   0.46%     131.8MiB / 200MiB   65.89%
+[saída 0]
+
+[19:55:26] INVESTIGAR: redes do backend
+$ docker inspect --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}={{$v.IPAddress}} {{end}}' radar-enem-backend
+radar-enem-rede_backend-net=172.23.20.20 radar-enem-rede_frontend-net=172.23.10.20 
+[saída 0]
+
+[19:55:26] INVESTIGAR: últimos logs do backend
+$ docker logs --tail 15 radar-enem-backend
+  You can now view your Streamlit app in your browser.
+
+  URL: http://localhost:8501
+
+2026-11-29 22:49:08.007 Error, misconfigured origin for `redirect_uri` in secrets.
+2026-11-29 22:49:15.984 Error, misconfigured origin for `redirect_uri` in secrets.
+2026-11-29 22:51:28.140 Error, misconfigured origin for `redirect_uri` in secrets.
+2026-11-29 22:52:12.873 Error, misconfigured origin for `redirect_uri` in secrets.
+  Stopping...
+2026-11-29 22:53:14.515 Uvicorn server started on 0.0.0.0:8501
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://localhost:8501
+
+[saída 0]
+
+[19:55:41] INVESTIGAR: reproduzir o uso real (1 usuário abre o Recorte territorial)
+$ python3 sessoes_navegador.py 1 /Recorte_territorial 'Recorte territorial'
+1 sessões em /Recorte_territorial: 1 desenharam a página, 0 falharam
+Tempo até a página: média 1.6 s | mínimo 1.6 s | máximo 1.6 s
+[saída 0]
+
+[19:55:51] INVESTIGAR: estado depois do uso real
+$ docker inspect --format '{{.State.Status}} | OOM={{.State.OOMKilled}} | Exit={{.State.ExitCode}} | Fim={{.State.FinishedAt}}' radar-enem-backend
+exited | OOM=true | Exit=137 | Fim=2026-11-29T22:55:44.184617526Z
+[saída 0]
+
+[19:55:51] INVESTIGAR: health check pelo proxy
+$ curl -s -o /dev/null -w 'HTTP %{http_code} em %{time_total}s\n' --max-time 10 http://localhost:8082/_stcore/health
+HTTP 000 em 10.000824s
+[saída 28]
+
+[19:56:01] INVESTIGAR: contêineres
+$ docker ps -a --filter name=radar-enem-backend --format 'table {{.Names}}\t{{.Status}}'
+NAMES                STATUS
+radar-enem-backend   Exited (137) 17 seconds ago
+[saída 0]
+
+[19:56:11] CAUSA RAIZ: limite de memória do backend reduzido para 200 MiB (HostConfig.Memory=209715200), abaixo do pico de 1,22 GiB do Recorte territorial; o kernel encerrou o processo (OOMKilled=true, Exit 137) quando um usuário abriu a página. O health check ficou verde até o primeiro uso real.
+
+[19:56:11] RECUPERAR: limite de volta ao planejado (1536 MiB, Aulas 7 e 11)
+$ docker update --memory 1536m --memory-swap 1536m radar-enem-backend
+radar-enem-backend
+[saída 0]
+
+[19:56:11] RECUPERAR: iniciar o serviço
+$ docker start radar-enem-backend
+radar-enem-backend
+[saída 0]
+
+[19:56:17] VALIDAR: health check pelo proxy
+$ curl -s -o /dev/null -w 'HTTP %{http_code} em %{time_total}s\n' --max-time 10 http://localhost:8082/_stcore/health
+HTTP 200 em 0.002552s
+[saída 0]
+
+[19:56:17] VALIDAR: a página que derrubou o serviço
+$ python3 sessoes_navegador.py 1 /Recorte_territorial 'Recorte territorial'
+1 sessões em /Recorte_territorial: 1 desenharam a página, 0 falharam
+Tempo até a página: média 1.5 s | mínimo 1.5 s | máximo 1.5 s
+[saída 0]
+
+[19:56:27] VALIDAR: estado e memória depois do uso real
+$ docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.MemPerc}}' radar-enem-backend
+NAME                 MEM USAGE / LIMIT   MEM %
+radar-enem-backend   1.123GiB / 1.5GiB   74.84%
+[saída 0]
+
+[19:56:28] VALIDAR: contêiner
+$ docker ps --filter name=radar-enem-backend --format 'table {{.Names}}\t{{.Status}}'
+NAMES                STATUS
+radar-enem-backend   Up 17 seconds (healthy)
+[saída 0]
+
+[19:56:34] CONFERÊNCIA: falha sorteada pelo sabotador (arquivo lacrado aberto só depois da recuperação)
+$ cat evidencias/.sabotagem
+19:55:13 C
+[saída 0]
+
+[19:56:34] MTTR: detecção às 19:55:16 -> health 200 às 19:56:17 (61 s) -> página pesada validada às 19:56:28 (72 s). Interrupção real para o usuário: do OOM às 19:55:44 até 19:56:17 (33 s).

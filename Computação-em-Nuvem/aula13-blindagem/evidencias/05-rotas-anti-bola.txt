@@ -1,0 +1,74 @@
+# Desafio 1.3: rotas expostas pelo Radar ENEM (Streamlit 1.66) através do proxy blindado
+
+## O código do app não cria rota de exportação, envio ou parâmetro de URL
+
+$ git grep -nE "st\.(download_button|file_uploader|query_params|experimental_get_query_params)" -- app
+app/app.py:9:nada, nao usa query string (st.query_params) e nao registra as notas em log.
+[saída 0]
+(a única ocorrência é o comentário de app/app.py:9, que registra que o app não usa query string)
+
+## Rotas do próprio Streamlit
+
+$ curl -s http://localhost:8082/_stcore/health
+HTTP 200 text/plain; charset=utf-8 2B  | ok
+
+$ curl -s http://localhost:8082/_stcore/host-config
+HTTP 200 application/json 687B  | {"allowedOrigins":["https://devel.streamlit.test","https://*.streamlit
+
+$ curl -s http://localhost:8082/_stcore/script-health-check
+HTTP 200 text/html; charset=utf-8 6467B  | <!--  Copyright (c) Streamlit Inc. (2018-2022) Snowflake Inc. (2022-20
+
+$ curl -s http://localhost:8082/_stcore/metrics
+HTTP 404 text/html 153B  | <html> <head><title>404 Not Found</title></head> <body> <center><h1
+
+$ curl -s http://localhost:8082/auth/login
+HTTP 302  0B http://localhost:8082/ |
+
+$ curl -s http://localhost:8082/oauth2callback
+HTTP 302  0B http://localhost:8082/ |
+
+$ curl -s http://localhost:8082/media/x.png
+HTTP 404 text/plain; charset=utf-8 14B  | File not found
+
+$ curl -s http://localhost:8082/component/x
+HTTP 404 text/plain; charset=utf-8 19B  | Component not found
+
+$ curl -s http://localhost:8082/_stcore/bidi-components/x
+HTTP 404 text/plain; charset=utf-8 9B  | not found
+
+$ curl -s -X PUT http://localhost:8082/_stcore/upload_file/x/y -F file=@arquivo
+HTTP 403 | XSRF token missing or invalid
+
+## /_stcore/metrics: bloqueado no proxy (404 acima), ainda legível pela rede interna
+
+$ docker exec radar-enem-proxy wget -qO- http://radar-backend:8501/_stcore/metrics
+# TYPE cache_memory_bytes gauge
+# UNIT cache_memory_bytes bytes
+# HELP cache_memory_bytes Total memory consumed by a cache.
+cache_memory_bytes{cache_type="st_cache_resource",cache="__main__.carregar"} 1
+cache_memory_bytes{cache_type="st_cache_resource",cache="__main__.carregar_exatas"} 1
+cache_memory_bytes{cache_type="st_memory_media_file_storage",cache=""} 63177
+# TYPE session_events counter
+# HELP session_events Total count of session events by type.
+session_events_total{type="connect"} 1
+session_events_total{type="reconnect"} 0
+session_events_total{type="disconnect"} 1
+# TYPE session_duration_seconds counter
+# UNIT session_duration_seconds seconds
+# HELP session_duration_seconds Total time spent in active sessions, in seconds.
+session_duration_seconds_total 4
+# TYPE active_sessions gauge
+# HELP active_sessions Current number of active sessions.
+active_sessions 0
+# EOF
+[saída 0]
+
+## Cabeçalhos de segurança acrescentados pelo proxy blindado
+
+$ curl -s -D - -o /dev/null http://localhost:8082/
+HTTP/1.1 200 OK
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: frame-ancestors 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=()

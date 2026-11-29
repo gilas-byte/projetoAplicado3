@@ -1,0 +1,50 @@
+# Desafio 2.1: logs reais depois da carga
+
+## Log do Radar ENEM (Streamlit)
+
+$ docker logs --tail 50 radar-enem-backend
+2026-11-29 22:49:03.480 Uvicorn server started on 0.0.0.0:8501
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://localhost:8501
+
+2026-11-29 22:49:08.007 Error, misconfigured origin for `redirect_uri` in secrets.
+2026-11-29 22:49:15.984 Error, misconfigured origin for `redirect_uri` in secrets.
+2026-11-29 22:51:28.140 Error, misconfigured origin for `redirect_uri` in secrets.
+2026-11-29 22:52:12.873 Error, misconfigured origin for `redirect_uri` in secrets.
+  Stopping...
+2026-11-29 22:53:14.515 Uvicorn server started on 0.0.0.0:8501
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://localhost:8501
+
+(o Streamlit não registra requisições: o log mostra só a inicialização. As requisições
+ ficam no log de acesso do proxy, abaixo)
+
+## Log de acesso do proxy: amostra de sucesso e de erro
+
+$ docker logs radar-enem-proxy 2>/dev/null | grep -E "\" 200 " | tail -3
+172.23.10.1 [29/Nov/2026:22:54:25 +0000] "GET /app/static/fonts/ibm-plex-mono-500.woff2 HTTP/1.1" 200 14911 rt=0.008 urt=0.008
+172.23.10.1 [29/Nov/2026:22:54:25 +0000] "GET /app/static/fonts/ibm-plex-mono-500.woff2 HTTP/1.1" 200 14911 rt=0.012 urt=0.012
+172.23.10.1 [29/Nov/2026:22:54:25 +0000] "GET /app/static/fonts/ibm-plex-mono-500.woff2 HTTP/1.1" 200 14911 rt=0.009 urt=0.009
+
+$ docker logs radar-enem-proxy 2>/dev/null | grep -E "\" 4[0-9]{2} " | tail -3
+172.23.10.1 [29/Nov/2026:22:54:22 +0000] "GET /Recorte_territorial/_stcore/health HTTP/1.1" 404 9 rt=0.051 urt=0.051
+172.23.10.1 [29/Nov/2026:22:54:22 +0000] "GET /Recorte_territorial/_stcore/host-config HTTP/1.1" 404 9 rt=0.025 urt=0.026
+172.23.10.1 [29/Nov/2026:22:54:22 +0000] "GET /Recorte_territorial/_stcore/health HTTP/1.1" 404 9 rt=0.027 urt=0.026
+
+## Contagem de códigos HTTP no log do proxy (toda a sessão de testes)
+
+$ docker logs radar-enem-proxy 2>/dev/null | awk ... | sort | uniq -c
+     19 101
+   6638 200
+      4 302
+      2 403
+   1577 404
+
+## Log de erro do proxy (conexões recusadas ao backend etc.)
+
+$ docker logs --tail 5 radar-enem-proxy 2>&1 >/dev/null
+(vazio: nenhum erro do proxy durante a carga)
