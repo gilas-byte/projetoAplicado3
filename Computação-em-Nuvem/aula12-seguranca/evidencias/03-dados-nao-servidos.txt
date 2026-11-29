@@ -1,0 +1,60 @@
+# Item 1: os artefatos não podem ser baixados pelo servidor web
+# Contêiner local com os artefatos no mesmo caminho do Replit (app/../data/analytics).
+# O Streamlit serve só app/static/. Rotas desconhecidas devolvem a página inicial (HTML).
+
+$ head -c 4 data/analytics/dist_exata.parquet   # assinatura de um arquivo parquet
+PAR1
+
+$ curl -s http://127.0.0.1:8084/ | md5sum   # página inicial
+c9b5251217c6b8c9e1e05dc4b1705fce  -
+
+$ curl -s --path-as-is http://127.0.0.1:8084/app/static/fonts/ibm-plex-sans-400.woff2
+HTTP 200, application/octet-stream, 22588 bytes, início: wOF2, md5: 77bc026706571f32f04889dae5e7e5b2
+
+$ curl -s --path-as-is http://127.0.0.1:8084/app/static/../../data/analytics/dist_exata.parquet
+HTTP 400, , 11 bytes, início: Bad , md5: 825644f747baab2c00e420dbbc39e4b3
+
+$ curl -s --path-as-is http://127.0.0.1:8084/app/static/%2e%2e/%2e%2e/data/analytics/dist_exata.parquet
+HTTP 400, , 11 bytes, início: Bad , md5: 825644f747baab2c00e420dbbc39e4b3
+
+$ curl -s --path-as-is http://127.0.0.1:8084/app/static/..%2f..%2fdata/analytics/dist_exata.parquet
+HTTP 400, , 11 bytes, início: Bad , md5: 825644f747baab2c00e420dbbc39e4b3
+
+$ curl -s --path-as-is http://127.0.0.1:8084/data/analytics/dist_exata.parquet
+HTTP 200, text/html; charset=utf-8, 6467 bytes, início: <!--, md5: c9b5251217c6b8c9e1e05dc4b1705fce
+
+$ curl -s --path-as-is http://127.0.0.1:8084/app/data/analytics/dist_exata.parquet
+HTTP 200, text/html; charset=utf-8, 6467 bytes, início: <!--, md5: c9b5251217c6b8c9e1e05dc4b1705fce
+
+$ curl -s --path-as-is http://127.0.0.1:8084/media/dist_exata.parquet
+HTTP 404, text/plain; charset=utf-8, 14 bytes, início: File, md5: 5251010ec9e364492c236bf8b9983928
+
+## Fora da imagem: .dockerignore em lista de permissão
+
+$ grep -vE '^#|^$' .dockerignore
+*
+!requirements.txt
+!.streamlit/config.toml
+!app
+!scripts
+**/__pycache__
+**/*.pyc
+**/*.parquet
+**/*.csv
+**/*.zip
+**/.env
+[saída 0]
+
+$ docker exec radar-enem-auditoria sh -c "find / -xdev -name '*.parquet' -not -path '/app/data/*' -not -path '*/site-packages/*' 2>/dev/null | wc -l"
+0
+[saída 0]
+(0: nenhum parquet do projeto dentro da imagem; os de /app/data vêm do volume somente leitura)
+
+$ docker exec radar-enem-auditoria sh -c "find / -xdev -name '*.parquet' -path '*/site-packages/*' 2>/dev/null"
+/usr/local/lib/python3.12/site-packages/pyarrow/tests/data/parquet/v0.7.1.some-named-index.parquet
+/usr/local/lib/python3.12/site-packages/pyarrow/tests/data/parquet/v0.7.1.parquet
+/usr/local/lib/python3.12/site-packages/pyarrow/tests/data/parquet/v0.7.1.all-named-index.parquet
+/usr/local/lib/python3.12/site-packages/pyarrow/tests/data/parquet/v0.7.1.column-metadata-handling.parquet
+/usr/local/lib/python3.12/site-packages/altair/datasets/_metadata/metadata.parquet
+[saída 1]
+(arquivos de teste e metadados das bibliotecas pyarrow e altair, sem dados do projeto)

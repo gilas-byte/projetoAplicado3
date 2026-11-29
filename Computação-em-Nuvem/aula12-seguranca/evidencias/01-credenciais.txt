@@ -1,0 +1,67 @@
+# Item 3: credenciais, variáveis e arquivos sensíveis no repositório
+
+$ git rev-parse --short HEAD
+635a01a
+[saída 0]
+
+## Regras do .gitignore para segredos e dados
+
+$ git check-ignore -v .env .env.producao .streamlit/secrets.toml data/analytics/dist_exata.parquet microdados.csv
+.gitignore:5:.env	.env
+.gitignore:6:.env.*	.env.producao
+.gitignore:8:.streamlit/secrets.toml	.streamlit/secrets.toml
+.gitignore:16:/data/*	data/analytics/dist_exata.parquet
+.gitignore:27:*.csv	microdados.csv
+[saída 0]
+
+## Arquivos de dados, chaves ou .env versionados (só os dois arquivos de configuração de laboratório)
+
+$ git ls-files | grep -iE "\.(parquet|csv|zip|pem|key)$|secrets|id_rsa|\.env"
+"Computa\303\247\303\243o-em-Nuvem/aula07-producao/radar.env"
+"Computa\303\247\303\243o-em-Nuvem/aula11-redes/radar-enem-rede/exemplo.env"
+
+## Padrões de credencial em TODO o histórico (187+ commits, todas as branches)
+$ git log --all --oneline -E -G "AKIA[0-9A-Z]{16}" | wc -l  ->  0
+$ git log --all --oneline -E -G "ghp_[A-Za-z0-9]{30}" | wc -l  ->  0
+$ git log --all --oneline -E -G "github_pat_" | wc -l  ->  0
+$ git log --all --oneline -E -G "sk-[A-Za-z0-9]{20}" | wc -l  ->  0
+$ git log --all --oneline -E -G "xox[bp]-" | wc -l  ->  0
+$ git log --all --oneline -E -G "BEGIN [A-Z ]*PRIVATE KEY" | wc -l  ->  0
+$ git log --all --oneline -E -G "postgres(ql)?://[^ ]+:[^ ]+@" | wc -l  ->  0
+$ git log --all --oneline -E -G "REPLIT_DB_URL|REPL_IDENTITY" | wc -l  ->  0
+
+## Senhas de laboratório das aulas 9 e 11 (roteiros da disciplina, bancos locais sem dados reais)
+
+$ git log --all --oneline -E -G "radar_lab_123|enem_secret_2026"
+635a01a docs(nuvem): redes Docker com o Radar ENEM e Incremento 4 (aula 11)
+6f848ae docs(nuvem): laboratorio de PostgreSQL com volume persistente (aula 9)
+[saída 0]
+
+$ git grep -lE "radar_lab_123|enem_secret_2026"
+"Computa\303\247\303\243o-em-Nuvem/aula09-postgresql/aula09.md"
+"Computa\303\247\303\243o-em-Nuvem/aula09-postgresql/coletar.sh"
+"Computa\303\247\303\243o-em-Nuvem/aula09-postgresql/evidencias/01-volume-e-postgres.txt"
+"Computa\303\247\303\243o-em-Nuvem/aula09-postgresql/evidencias/03-persistencia.txt"
+"Computa\303\247\303\243o-em-Nuvem/aula09-postgresql/evidencias/07-desafio-g-seguranca.txt"
+"Computa\303\247\303\243o-em-Nuvem/aula09-postgresql/evidencias/08-volume-removido.txt"
+"Computa\303\247\303\243o-em-Nuvem/aula11-redes/radar-enem-rede/exemplo.env"
+[saída 0]
+
+## O app lê só caminhos de arquivos de variáveis de ambiente; nenhuma senha, token ou IP
+
+$ git grep -nE "os\.environ" -- app
+app/app.py:45:DIST_NOTAS = Path(os.environ.get("RADAR_DIST_NOTAS", RAIZ / "data" / "analytics" / "dist_notas.parquet"))
+app/app.py:46:DIST_EXATA = Path(os.environ.get("RADAR_DIST_EXATA", RAIZ / "data" / "analytics" / "dist_exata.parquet"))
+app/pages/1_Equidade_socioeconomica.py:59:DIST_EQUIDADE = Path(os.environ.get("RADAR_DIST_EQUIDADE", RAIZ / "data" / "analytics" / "dist_equidade.parquet"))
+app/pages/2_Recorte_territorial.py:63:DIST_TERRITORIAL = Path(os.environ.get("RADAR_DIST_TERRITORIAL",
+app/pages/3_Capital_escolar_familiar.py:58:DIST_CAPITAL = Path(os.environ.get("RADAR_DIST_CAPITAL", RAIZ / "data" / "analytics" / "dist_capital.parquet"))
+app/ui.py:513:    versao_app = os.environ.get("RADAR_VERSAO", "").strip()
+[saída 0]
+
+$ git grep -nIiwE "password|passwd|senha|token|secret|api[_-]?key" -- app scripts requirements.txt .streamlit .replit Dockerfile
+[saída 1]
+(sem resultados acima: nenhuma credencial no código do app)
+
+$ git grep -nE "\b([0-9]{1,3}\.){3}[0-9]{1,3}\b" -- app .streamlit
+[saída 1]
+(sem resultados acima: nenhum IP fixo no app)
