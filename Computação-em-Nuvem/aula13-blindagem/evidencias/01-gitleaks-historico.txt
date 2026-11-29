@@ -1,0 +1,45 @@
+# Desafio 1.1: varredura de todo o histórico Git com gitleaks (via Docker)
+
+$ docker run --rm zricethezav/gitleaks:latest version
+v8.30.1
+[saída 0]
+
+$ git rev-list --all --count
+188
+[saída 0]
+(o gitleaks conta só commits com alterações próprias; commits de merge não entram)
+
+## 1) Sem a lista de exceções: uma ocorrência
+
+$ docker run --rm -v "$(pwd):/repo" -v /dev/null:/repo/.gitleaksignore:ro zricethezav/gitleaks:latest detect --source=/repo --verbose --redact=60
+Finding:     GPG_KEY=7169605F62C75135...
+Secret:      7169605F62C75135...
+RuleID:      generic-api-key
+Entropy:     3.636280
+File:        Computação-em-Nuvem/aula07-producao/evidencias/02-03-configuracao-observabilidade.txt
+Line:        44
+Commit:      8ea20c44f721b7d2f91fa305aa6ee127c0018971
+Author:      Vinícius Joacir dos Anjos
+Date:        2026-11-29T19:14:12Z
+Fingerprint: 8ea20c44f721b7d2f91fa305aa6ee127c0018971:Computação-em-Nuvem/aula07-producao/evidencias/02-03-configuracao-observabilidade.txt:generic-api-key:44
+
+10:52PM INF 134 commits scanned.
+10:52PM INF scanned ~5623003 bytes (5.62 MB) in 1.58s
+10:52PM WRN leaks found: 1
+
+## A ocorrência é a impressão digital da chave PGP pública do Python (GPG_KEY da imagem
+## python:3.12-slim, copiada pelo docker inspect na Aula 7). Não é segredo: entrou no
+## .gitleaksignore com o motivo.
+
+$ grep -v "^#" .gitleaksignore
+
+8ea20c44f721b7d2f91fa305aa6ee127c0018971:Computação-em-Nuvem/aula07-producao/evidencias/02-03-configuracao-observabilidade.txt:generic-api-key:44
+[saída 0]
+
+## 2) Varredura oficial, com o .gitleaksignore do repositório
+
+$ docker run --rm -v "$(pwd):/repo" zricethezav/gitleaks:latest detect --source=/repo --verbose
+10:52PM INF 134 commits scanned.
+10:52PM INF scanned ~5623003 bytes (5.62 MB) in 1.6s
+10:52PM INF no leaks found
+[saída 0]

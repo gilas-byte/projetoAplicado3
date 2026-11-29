@@ -1,0 +1,33 @@
+# Desafio 1.1: higienização de variáveis
+
+$ git check-ignore -v .env .env.producao .streamlit/secrets.toml
+.gitignore:5:.env	.env
+.gitignore:6:.env.*	.env.producao
+.gitignore:8:.streamlit/secrets.toml	.streamlit/secrets.toml
+[saída 0]
+
+$ git check-ignore -v .env.example
+.gitignore:7:!.env.example	.env.example
+[saída 0]
+(a regra com ! mostra que o .env.example é a exceção: ele VAI para o repositório)
+
+$ grep -vE '^#|^$' .env.example
+RADAR_DIST_NOTAS=
+RADAR_DIST_EXATA=
+RADAR_DIST_TERRITORIAL=
+RADAR_DIST_EQUIDADE=
+RADAR_DIST_CAPITAL=
+RADAR_ANALYTICS=
+RADAR_VERSAO=
+STREAMLIT_BROWSER_SERVER_ADDRESS=
+[saída 0]
+(só nomes, sem valores)
+
+## Nenhuma senha, token ou URI de banco no código do app
+
+$ git grep -nIiwE "password|passwd|senha|token|secret|api[_-]?key" -- app scripts .streamlit .replit Dockerfile requirements.txt
+[saída 1]
+
+$ git grep -nIE "(postgres(ql)?|mysql|mongodb(\+srv)?|redis)://" -- app scripts .streamlit .replit Dockerfile
+[saída 1]
+(sem resultados: nada a remover)

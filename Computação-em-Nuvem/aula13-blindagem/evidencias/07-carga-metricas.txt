@@ -1,0 +1,80 @@
+# Desafio 2.1: telemetria sob carga (pilha local: proxy blindado -> Radar ENEM -> banco)
+
+## 1. Linha de base, em repouso (backend recém-iniciado, nenhuma sessão)
+
+$ docker stats --no-stream radar-enem-backend radar-enem-proxy radar-enem-db
+NAME                 CPU %     MEM USAGE / LIMIT     MEM %     NET I/O
+radar-enem-backend   0.46%     56.56MiB / 1.5GiB     3.68%     7.19kB / 252B
+radar-enem-proxy     0.00%     7.812MiB / 15.43GiB   0.05%     3.25MB / 3.29MB
+radar-enem-db        0.00%     23.56MiB / 15.43GiB   0.15%     12.6kB / 622B
+
+## 2. Rajada mista do roteiro: 200 requisições, 10 threads
+
+$ python3 teste_carga_obs.py 200 10
+200 requisições, 10 threads, 0.87 s (231 req/s)
+Status HTTP: {200: 150, 404: 50}
+  /_stcore/health: {200: 50}
+  /: {200: 50}
+  /rota-inexistente-404: {200: 50}
+  /media/inexistente-404.png: {404: 50}
+Media: 42.5 ms | p95: 302.0 ms | Max: 413.9 ms
+
+## 3. A mesma rajada sustentada (6.000 requisições) com o docker stats lido durante a carga
+##    (200 requisições acabam em menos de 1 s, antes de uma leitura do docker stats)
+
+$ python3 teste_carga_obs.py 6000 10
+6000 requisições, 10 threads, 16.70 s (359 req/s)
+Status HTTP: {200: 4500, 404: 1500}
+  /_stcore/health: {200: 1500}
+  /: {200: 1500}
+  /rota-inexistente-404: {200: 1500}
+  /media/inexistente-404.png: {404: 1500}
+Media: 27.7 ms | p95: 51.7 ms | Max: 409.6 ms
+
+Leituras do docker stats durante a rajada sustentada:
+19:53:31  radar-enem-backend	73.32%	59.21MiB / 1.5GiB	280kB / 1.63MB
+19:53:32  radar-enem-backend	118.19%	59.31MiB / 1.5GiB	732kB / 4.4MB
+19:53:34  radar-enem-backend	117.94%	59.5MiB / 1.5GiB	1.19MB / 7.2MB
+19:53:36  radar-enem-backend	117.85%	59.49MiB / 1.5GiB	1.65MB / 10MB
+19:53:38  radar-enem-backend	118.47%	59.41MiB / 1.5GiB	2.12MB / 12.9MB
+19:53:40  radar-enem-backend	118.82%	59.45MiB / 1.5GiB	2.59MB / 15.8MB
+19:53:42  radar-enem-backend	118.12%	60.26MiB / 1.5GiB	3.05MB / 18.6MB
+19:53:44  radar-enem-backend	118.11%	59.29MiB / 1.5GiB	3.5MB / 21.4MB
+19:53:46  radar-enem-backend	89.78%	64.57MiB / 1.5GiB	3.89MB / 23.8MB
+
+## 4. Complemento: sessões reais (o código do app só roda pelo WebSocket)
+
+$ python3 sessoes_navegador.py 1 / "Informe suas notas"
+1 sessões em /: 1 desenharam a página, 0 falharam
+Tempo até a página: média 1.5 s | mínimo 1.5 s | máximo 1.5 s
+docker stats durante as sessões (maior CPU e maior memória):
+  maior CPU: 19:53:48  radar-enem-backend	145.73%	77.73MiB / 1.5GiB	3.97MB / 26.5MB
+  maior memória: 77.73MiB / 1.5GiB
+
+$ python3 sessoes_navegador.py 8 / "Informe suas notas"
+8 sessões em /: 8 desenharam a página, 0 falharam
+Tempo até a página: média 5.1 s | mínimo 4.3 s | máximo 6.0 s
+docker stats durante as sessões (maior CPU e maior memória):
+  maior CPU: 19:53:56  radar-enem-backend	85.16%	149.2MiB / 1.5GiB	4.23MB / 38.5MB
+  maior memória: 158.9MiB / 1.5GiB
+
+$ python3 sessoes_navegador.py 1 /Recorte_territorial "Recorte territorial"
+1 sessões em /Recorte_territorial: 1 desenharam a página, 0 falharam
+Tempo até a página: média 1.1 s | mínimo 1.1 s | máximo 1.1 s
+docker stats durante as sessões (maior CPU e maior memória):
+  maior CPU: 19:54:10  radar-enem-backend	206.74%	477.3MiB / 1.5GiB	5.08MB / 54.3MB
+  maior memória: 1.221GiB / 1.5GiB
+
+$ python3 sessoes_navegador.py 8 /Recorte_territorial "Recorte territorial"
+8 sessões em /Recorte_territorial: 8 desenharam a página, 0 falharam
+Tempo até a página: média 4.5 s | mínimo 3.2 s | máximo 4.9 s
+docker stats durante as sessões (maior CPU e maior memória):
+  maior CPU: 19:54:20  radar-enem-backend	76.98%	1.189GiB / 1.5GiB	5.67MB / 72.8MB
+  maior memória: 1.189GiB / 1.5GiB
+
+
+$ docker stats --no-stream (depois de tudo)
+NAME                 CPU %     MEM USAGE / LIMIT     MEM %     NET I/O
+radar-enem-backend   0.46%     1.188GiB / 1.5GiB     79.20%    6.07MB / 79MB
+radar-enem-proxy     0.00%     9.902MiB / 15.43GiB   0.06%     86.9MB / 90.2MB
+radar-enem-db        0.00%     23.63MiB / 15.43GiB   0.15%     12.6kB / 622B
