@@ -1,0 +1,106 @@
+# Desafio 3: desconectar a interface pública do backend com o app rodando
+
+$ curl -s -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" --max-time 60 http://localhost:8082/
+HTTP 200 em 0.005707s
+
+$ docker network disconnect radar-enem-rede_frontend-net radar-enem-backend
+[saída 0]
+
+$ curl -s -i --max-time 60 http://localhost:8082/ | head -5
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.31.8
+Date: Sun, 29 Nov 2026 22:26:05 GMT
+Content-Type: text/html
+Content-Length: 157
+
+$ docker logs --tail 6 radar-enem-proxy 2>&1 | grep -o "connect() failed.*upstream: \"[^\"]*\"" | tail -1
+connect() failed (113: Host is unreachable) while connecting to upstream, client: 172.23.10.1, server: , request: "GET / HTTP/1.1", upstream: "http://172.23.10.20:8501/"
+
+$ curl -s -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" --max-time 60 http://localhost:8082/
+HTTP 502 em 3.103807s
+
+## Restaurar sem reiniciar contêiner, com o comando do roteiro (mesmo IP)
+
+$ docker network connect --ip 172.23.10.20 radar-enem-rede_frontend-net radar-enem-backend
+[saída 0]
+
+$ curl -s -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" --max-time 60 http://localhost:8082/
+HTTP 200 em 0.003824s
+
+$ docker inspect radar-enem-backend --format "{{.State.Status}} desde {{.State.StartedAt}} (reinícios: {{.RestartCount}})"
+running desde 2026-11-29T22:25:14.906654065Z (reinícios: 0)
+[saída 0]
+
+## Mas o nome do serviço sumiu da frontend-net: o Compose cria o apelido radar-backend
+## ao subir, e o docker network connect não o recoloca. O Nginx segue funcionando com o
+## IP guardado na memória, mas não recarregaria nem reiniciaria com esta configuração.
+
+$ docker exec radar-enem-proxy getent hosts radar-backend
+[saída 2]
+
+$ docker exec radar-enem-proxy nginx -t
+2026/11/29 22:26:18 [emerg] 83#83: host not found in upstream "radar-backend" in /etc/nginx/conf.d/default.conf:14
+nginx: [emerg] host not found in upstream "radar-backend" in /etc/nginx/conf.d/default.conf:14
+nginx: configuration file /etc/nginx/nginx.conf test failed
+[saída 1]
+
+## Correção: reconectar informando também o apelido
+
+$ docker network disconnect radar-enem-rede_frontend-net radar-enem-backend
+[saída 0]
+
+$ docker network connect --ip 172.23.10.20 --alias radar-backend radar-enem-rede_frontend-net radar-enem-backend
+[saída 0]
+
+$ docker exec radar-enem-proxy getent hosts radar-backend
+172.23.10.20      radar-backend  radar-backend
+[saída 0]
+
+$ docker exec radar-enem-proxy nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+[saída 0]
+
+$ curl -s -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" --max-time 60 http://localhost:8082/
+HTTP 200 em 0.003638s
+
+## Complemento: reconectar sem --ip. O backend volta com outro IP, mas o Nginx
+## resolveu o nome só ao iniciar e continua mandando para o IP antigo.
+
+$ docker network disconnect radar-enem-rede_frontend-net radar-enem-backend
+[saída 0]
+
+$ docker network connect --alias radar-backend radar-enem-rede_frontend-net radar-enem-backend
+[saída 0]
+
+$ docker exec radar-enem-proxy getent hosts radar-backend
+172.23.10.2       radar-backend  radar-backend
+[saída 0]
+
+$ curl -s -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" --max-time 60 http://localhost:8082/
+HTTP 502 em 14.284928s
+
+$ docker logs --tail 6 radar-enem-proxy 2>&1 | grep -o "connect() failed.*upstream: \"[^\"]*\"" | tail -1
+connect() failed (113: Host is unreachable) while connecting to upstream, client: 172.23.10.1, server: , request: "GET / HTTP/1.1", upstream: "http://172.23.10.20:8501/"
+
+$ docker exec radar-enem-proxy nginx -s reload
+2026/11/29 22:26:38 [notice] 107#107: signal process started
+[saída 0]
+
+$ curl -s -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" --max-time 60 http://localhost:8082/
+HTTP 200 em 0.004155s
+
+## Volta ao IP do plano (172.23.10.20)
+
+$ docker network disconnect radar-enem-rede_frontend-net radar-enem-backend
+[saída 0]
+
+$ docker network connect --ip 172.23.10.20 --alias radar-backend radar-enem-rede_frontend-net radar-enem-backend
+[saída 0]
+
+$ docker exec radar-enem-proxy nginx -s reload
+2026/11/29 22:26:39 [notice] 121#121: signal process started
+[saída 0]
+
+$ curl -s -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" --max-time 60 http://localhost:8082/
+HTTP 200 em 0.003930s

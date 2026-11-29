@@ -1,0 +1,39 @@
+# Passo 1: criação manual das redes
+
+## Com as sub-redes do roteiro: recusado, pois as redes de 05/11 já usam essas faixas
+
+$ docker network create --driver bridge --subnet 172.20.10.0/24 frontend-net
+Error response from daemon: invalid pool request: Pool overlaps with other one on this address space
+[saída 1]
+
+$ docker network ls --filter name=radar-enem-network --format "{{.Name}}"
+radar-enem-network_backend-net
+radar-enem-network_frontend-net
+[saída 0]
+
+## Com as sub-redes adaptadas (mesmos finais, 172.23.x)
+
+$ docker network create --driver bridge --subnet 172.23.10.0/24 frontend-net
+<id da rede>
+[saída 0]
+
+$ docker network create --driver bridge --internal --subnet 172.23.20.0/24 backend-net
+<id da rede>
+[saída 0]
+
+$ docker network ls --filter name=frontend-net --filter name=backend-net
+NETWORK ID     NAME                              DRIVER    SCOPE
+7fa1800669b4   backend-net                       bridge    local
+b2b8551a782e   frontend-net                      bridge    local
+1deb72dc68c0   radar-enem-network_backend-net    bridge    local
+e9c7decf3352   radar-enem-network_frontend-net   bridge    local
+[saída 0]
+
+$ docker network inspect backend-net --format "Nome={{.Name}} Driver={{.Driver}} Internal={{.Internal}} IPAM={{json .IPAM.Config}}"
+Nome=backend-net Driver=bridge Internal=true IPAM=[{"Subnet":"172.23.20.0/24","IPRange":"","Gateway":"172.23.20.1"}]
+[saída 0]
+
+$ docker network rm frontend-net backend-net
+frontend-net
+backend-net
+[saída 0]
