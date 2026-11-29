@@ -1,0 +1,53 @@
+# Desafio E: backup lógico com pg_dump e teste de restauração
+
+$ docker exec radar-enem-pg pg_dump -U radar -d radar > backup-radar.sql
+
+$ ls -lh backup-radar.sql
+-rw-rw-r-- 3,9K backup-radar.sql
+
+$ grep -E "^(CREATE TABLE|ALTER TABLE ONLY|COPY|    ADD CONSTRAINT)" backup-radar.sql
+CREATE TABLE public.provas (
+CREATE TABLE public.questoes (
+ALTER TABLE ONLY public.provas ALTER COLUMN id SET DEFAULT nextval('public.provas_id_seq'::regclass);
+ALTER TABLE ONLY public.questoes ALTER COLUMN id SET DEFAULT nextval('public.questoes_id_seq'::regclass);
+COPY public.provas (id, ano, nome) FROM stdin;
+COPY public.questoes (id, prova_id, assunto, enunciado, dificuldade) FROM stdin;
+ALTER TABLE ONLY public.provas
+    ADD CONSTRAINT provas_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.questoes
+    ADD CONSTRAINT questoes_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.questoes
+    ADD CONSTRAINT questoes_prova_id_fkey FOREIGN KEY (prova_id) REFERENCES public.provas(id);
+
+# Um backup só vale se restaurar: banco novo no mesmo servidor, carregado do arquivo
+
+$ docker exec radar-enem-pg createdb -U radar radar_restaurado
+
+$ docker exec -i radar-enem-pg psql -U radar -d radar_restaurado -q -v ON_ERROR_STOP=1 < backup-radar.sql
+ set_config 
+------------
+ 
+(1 row)
+
+ setval 
+--------
+     33
+(1 row)
+
+ setval 
+--------
+     36
+(1 row)
+
+(sem mensagem de erro; as linhas acima são retornos de funções que o próprio dump chama)
+
+$ docker exec radar-enem-pg psql -U radar -d radar_restaurado -c "SELECT q.id, p.ano, q.assunto FROM questoes AS q JOIN provas AS p ON p.id = q.prova_id;"
+ id | ano  |  assunto   
+----+------+------------
+  2 | 2025 | Matemática
+  3 | 2024 | Ecologia
+  1 | 2025 | Ecologia
+(3 rows)
+
+
+$ docker exec radar-enem-pg dropdb -U radar radar_restaurado

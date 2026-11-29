@@ -1,0 +1,95 @@
+# Desafio G: o que a configuração do roteiro expõe
+# Nota (29/11/2026): senhas de laboratório substituídas por *** depois da execução.
+
+## Porta publicada (roteiro: 5432 em todas as interfaces; aqui só localhost)
+
+$ docker port radar-enem-pg
+5432/tcp -> 127.0.0.1:5433
+
+## A senha fica legível para quem acessa o Docker
+
+$ docker inspect radar-enem-pg --format "{{range .Config.Env}}{{println .}}{{end}}" | grep POSTGRES
+POSTGRES_USER=radar
+POSTGRES_PASSWORD=***
+POSTGRES_DB=radar
+
+## O usuário do roteiro é superusuário
+
+$ docker exec radar-enem-pg psql -U radar -d radar -c "SELECT rolname, rolsuper, rolcreaterole, rolcreatedb FROM pg_roles WHERE rolname = 'radar';"
+ rolname | rolsuper | rolcreaterole | rolcreatedb 
+---------+----------+---------------+-------------
+ radar   | t        | t             | t
+(1 row)
+
+
+## Regras de autenticação da imagem oficial
+## Dentro do contêiner (socket e 127.0.0.1) não há senha (trust); de fora, scram-sha-256
+
+$ docker exec radar-enem-pg psql -U radar -d radar -c "SELECT type, database, user_name, address, auth_method FROM pg_hba_file_rules WHERE error IS NULL;"
+ type  |   database    | user_name |  address  |  auth_method  
+-------+---------------+-----------+-----------+---------------
+ local | {all}         | {all}     |           | trust
+ host  | {all}         | {all}     | 127.0.0.1 | trust
+ host  | {all}         | {all}     | ::1       | trust
+ local | {replication} | {all}     |           | trust
+ host  | {replication} | {all}     | 127.0.0.1 | trust
+ host  | {replication} | {all}     | ::1       | trust
+ host  | {all}         | {all}     | all       | scram-sha-256
+(7 rows)
+
+
+## Quem entra no contêiner não precisa de senha: a senha errada é aceita
+
+$ docker exec -e PGPASSWORD=senha_errada radar-enem-pg psql -h 127.0.0.1 -U radar -d radar -c "SELECT 1 AS conectou;"
+ conectou 
+----------
+        1
+(1 row)
+
+
+## De fora, pela porta publicada, a senha é exigida
+## (cliente psql num contêiner descartável que usa a rede do hospedeiro)
+
+$ docker run --rm --network host -e PGPASSWORD=senha_errada postgres:16 psql -h 127.0.0.1 -p 5433 -U radar -d radar -c "SELECT 1 AS conectou;"
+psql: error: connection to server at "127.0.0.1", port 5433 failed: FATAL:  password authentication failed for user "radar"
+
+$ docker run --rm --network host -e PGPASSWORD=*** postgres:16 psql -h 127.0.0.1 -p 5433 -U radar -d radar -c "SELECT 1 AS conectou;"
+ conectou 
+----------
+        1
+(1 row)
+
+
+## Papel de menor privilégio para uma aplicação que só lê
+
+$ docker exec -i radar-enem-pg psql -U radar -d radar -a < sql/06-desafio-g-papel-leitura.sql
+-- Desafio G (complemento): um papel só de leitura para uma aplicação que consulta o banco.
+-- A senha aqui é de laboratório; em produção viria de um gerenciador de segredos.
+CREATE ROLE radar_leitura LOGIN PASSWORD '***';
+CREATE ROLE
+GRANT CONNECT ON DATABASE radar TO radar_leitura;
+GRANT
+GRANT USAGE ON SCHEMA public TO radar_leitura;
+GRANT
+GRANT SELECT ON provas, questoes, assuntos TO radar_leitura;
+GRANT
+SET ROLE radar_leitura;
+SET
+SELECT current_user, count(*) AS questoes FROM questoes;
+ current_user  | questoes 
+---------------+----------
+ radar_leitura |        3
+(1 row)
+
+DELETE FROM questoes WHERE id = 1;
+ERROR:  permission denied for table questoes
+DROP TABLE questoes;
+ERROR:  must be owner of table questoes
+RESET ROLE;
+RESET
+SELECT current_user, count(*) AS questoes FROM questoes;
+ current_user | questoes 
+--------------+----------
+ radar        |        3
+(1 row)
+
