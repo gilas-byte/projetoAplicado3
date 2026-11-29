@@ -1,0 +1,44 @@
+Desafio 9: seguranca e permissoes, 29/11/2026 16:24
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 ls -lah /dados
+total 40K
+drwxr-xr-x 2 root root 4.0K Nov 29 19:24 .
+drwxr-xr-x 1 root root 4.0K Nov 29 19:24 ..
+-rw-r--r-- 1 root root   14 Nov 29 19:20 backup.txt
+-rw-r--r-- 1 root root   21 Nov 29 19:21 compartilhado.txt
+-rw-r--r-- 1 root root    0 Nov 29 19:21 contador.lock
+-rw-r--r-- 1 root root    5 Nov 29 19:21 contador.txt
+-rw-r--r-- 1 root root   20 Nov 29 19:21 instancia.txt
+-rw-r--r-- 1 root root    9 Nov 29 19:21 resultados_v1.txt
+-rw-r--r-- 1 root root    9 Nov 29 19:21 resultados_v2.txt
+-rw-r--r-- 1 root root   12 Nov 29 19:18 teste.txt
+-rw-r--r-- 1 root root   20 Nov 29 19:18 versao.txt
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 sh -c 'echo "dado-restrito" > /dados/restrito.txt && chmod 600 /dados/restrito.txt'
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 ls -l /dados/restrito.txt
+-rw------- 1 root root 14 Nov 29 19:24 /dados/restrito.txt
+
+# o processo do app roda como o usuario radar, sem root
+
+$ docker run --rm -v radar-dados:/dados --entrypoint sh radar-enem-app:v3 -c 'id; cat /dados/restrito.txt; echo x > /dados/novo.txt'
+uid=1000(radar) gid=1000(radar) groups=1000(radar)
+cat: /dados/restrito.txt: Permission denied
+sh: 1: cannot create /dados/novo.txt: Permission denied
+
+# artefatos montados somente leitura: nem o app nem um root no container alteram
+
+$ docker run --rm -v radar-artefatos:/dados:ro ubuntu:22.04 sh -c 'id -un; rm /dados/dist_exata.parquet'
+root
+rm: cannot remove '/dados/dist_exata.parquet': Read-only file system
+
+# permissoes dos artefatos no volume
+
+$ docker run --rm -v radar-artefatos:/dados:ro ubuntu:22.04 ls -ln /dados
+total 8452
+-rw-r--r-- 1 0 0    1501 Nov 29 19:20 _auditoria_limites.json
+-rw-r--r-- 1 0 0    3040 Nov 29 19:20 _manifesto_analytics.json
+-rw-r--r-- 1 0 0   21598 Nov 29 19:20 _manifesto_territorial.json
+-rw-r--r-- 1 0 0  395658 Nov 29 19:20 dist_exata.parquet
+-rw-r--r-- 1 0 0  258357 Nov 29 19:20 dist_notas.parquet
+-rw-r--r-- 1 0 0 7960628 Nov 29 19:20 dist_territorial.parquet

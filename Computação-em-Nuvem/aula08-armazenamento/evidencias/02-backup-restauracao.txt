@@ -1,0 +1,75 @@
+Desafio 2: backup e restauracao, 29/11/2026 16:20
+## Roteiro
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 sh -c 'echo "backup-aula-8" > /dados/backup.txt'
+
+$ mkdir -p ./backup-radar
+
+$ docker run --rm -v radar-dados:/dados -v ./lab/backup-radar:/backup ubuntu:22.04 cp /dados/backup.txt /backup/
+
+$ cat ./backup-radar/backup.txt
+backup-aula-8
+# perda e restauracao
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 rm /dados/backup.txt
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 cat /dados/backup.txt
+cat: /dados/backup.txt: No such file or directory
+
+$ docker run --rm -v radar-dados:/dados -v ./lab/backup-radar:/backup:ro ubuntu:22.04 cp /backup/backup.txt /dados/
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 cat /dados/backup.txt
+backup-aula-8
+
+## Radar ENEM: artefatos reais em um volume nomeado
+
+$ docker volume create radar-artefatos
+radar-artefatos
+
+$ docker run --rm -v ./data/analytics:/origem:ro -v radar-artefatos:/dados ubuntu:22.04 sh -c 'cp /origem/*.parquet /origem/*.json /dados/ && ls -lh /dados'
+total 8.3M
+-rw-r--r-- 1 root root 1.5K Nov 29 19:20 _auditoria_limites.json
+-rw-r--r-- 1 root root 3.0K Nov 29 19:20 _manifesto_analytics.json
+-rw-r--r-- 1 root root  22K Nov 29 19:20 _manifesto_territorial.json
+-rw-r--r-- 1 root root 387K Nov 29 19:20 dist_exata.parquet
+-rw-r--r-- 1 root root 253K Nov 29 19:20 dist_notas.parquet
+-rw-r--r-- 1 root root 7.6M Nov 29 19:20 dist_territorial.parquet
+
+# backup comprimido (fora do repositorio: o .gitignore nao cobre .tar.gz)
+
+$ docker run --rm -v radar-artefatos:/dados:ro -v ./lab/backup-radar:/backup ubuntu:22.04 tar czf /backup/artefatos-2026-11-29.tar.gz -C /dados .
+
+$ ls -lh backup-radar/artefatos-2026-11-29.tar.gz
+8,0M backup-radar/artefatos-2026-11-29.tar.gz
+
+$ sha256sum backup-radar/artefatos-2026-11-29.tar.gz
+755076a1aa336ad776077676532613f067f5bcec0ab9cc650efdcc75fcae6992  backup-radar/artefatos-2026-11-29.tar.gz
+
+# incidente simulado: o artefato territorial some do volume
+
+$ docker run --rm -v radar-artefatos:/dados ubuntu:22.04 rm /dados/dist_territorial.parquet
+
+$ python3 -B ./Computação-em-Nuvem/aula07-producao/simular_usuario.py territorial
+territorial: pagina carregada; alertas: ['Artefato do módulo ausente. Rode scripts/etl.py e depois scripts/territorial.py.']
+
+# restauracao do arquivo a partir do backup
+
+$ docker run --rm -v radar-artefatos:/dados -v ./lab/backup-radar:/backup:ro ubuntu:22.04 tar xzf /backup/artefatos-2026-11-29.tar.gz -C /dados ./dist_territorial.parquet
+
+# conferencia com os hashes de referencia do projeto (docs/deploy/artefatos.sha256)
+
+$ docker run --rm -v radar-artefatos:/dados:ro ubuntu:22.04 sha256sum /dados/dist_notas.parquet /dados/dist_exata.parquet /dados/dist_territorial.parquet
+3a19f7028dc5d5ad2fafe06bf14870a43baa4cf570500deb85deea3c3f38f2e6  dist_notas.parquet
+df2ef5f0ab20b5e711167c4b7ec3bb6c6db871cc9140f5babad134448e7df60b  dist_exata.parquet
+8b3817c115470695c8e89b784bb26b05ea7d8a158670b5bdd3ef51303a247404  dist_territorial.parquet
+
+$ comparar com docs/deploy/artefatos.sha256
+dist_notas.parquet: igual a referencia
+dist_exata.parquet: igual a referencia
+dist_territorial.parquet: igual a referencia
+
+$ python3 -B ./Computação-em-Nuvem/aula07-producao/simular_usuario.py territorial
+territorial: pagina carregada; alertas: nenhum
+
+$ docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' radar-enem
+radar-enem 1.116GiB / 1.5GiB

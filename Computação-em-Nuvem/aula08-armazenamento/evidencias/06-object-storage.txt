@@ -1,0 +1,25 @@
+Desafio 6: object storage (S3 no emulador local floci 2.3.0), 29/11/2026 16:23
+O floci emula a API S3 no proprio computador; nao e um provedor de nuvem.
+
+$ docker ps --filter name=radar-s3 --format '{{.Names}} {{.Image}} {{.Status}} {{.Ports}}'
+radar-s3 floci/floci:latest Up 23 seconds (healthy) 127.0.0.1:4566->4566/tcp
+
+$ venv/bin/python Computação-em-Nuvem/aula08-armazenamento/objeto_s3.py backup-radar/artefatos-2026-11-29.tar.gz backup-radar/artefatos-2026-11-29-restaurado.tar.gz
+bucket criado: radar-enem-backups
+versionamento ativado: ok
+estado do versionamento: Enabled
+bloqueio de acesso publico: ok
+enviado artefatos-2026-11-29.tar.gz: 8.3 MB, versao ce3c5701-e15e-4009-9045-1967ed61f745
+enviado artefatos-2026-11-29-restaurado.tar.gz: 8.3 MB, versao 0cb3d339-3a64-4fda-bbe1-a104e6074ffc
+
+versoes de backups/artefatos.tar.gz
+  0cb3d339-3a64-4fda-bbe1-a104e6074ffc  8.3 MB  atual=True  19:23:42
+  ce3c5701-e15e-4009-9045-1967ed61f745  8.3 MB  atual=False  19:23:42
+
+download e conferencia
+  versao 0cb3d339: sha256 244fdc32548f2ba1... = artefatos-2026-11-29-restaurado.tar.gz (metadado 244fdc32548f2ba1...)
+  versao ce3c5701: sha256 755076a1aa336ad7... = artefatos-2026-11-29.tar.gz (metadado 755076a1aa336ad7...)
+
+regras de ciclo de vida: ok
+  regra lida de volta: versoes-antigas-30-dias
+  regra lida de volta: exports-7-dias
