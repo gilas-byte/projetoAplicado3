@@ -1,0 +1,87 @@
+# Perguntas 5 e 6: o que acontece se o volume for removido
+# Feito com contêiner e volume descartáveis (radar-enem-pg-teste), sem tocar em radar-enem-pg.
+
+$ docker volume create radar-enem-pg-teste
+radar-enem-pg-teste
+
+$ docker run -d --name radar-enem-pg-teste -e POSTGRES_USER=radar -e POSTGRES_PASSWORD=radar_lab_123 -e POSTGRES_DB=radar -v radar-enem-pg-teste:/var/lib/postgresql/data postgres:16
+<id do contêiner>
+
+$ docker exec -i radar-enem-pg-teste psql -U radar -d radar -q < backup-radar.sql
+ set_config 
+------------
+ 
+(1 row)
+
+ setval 
+--------
+     33
+(1 row)
+
+ setval 
+--------
+     36
+(1 row)
+
+
+$ docker exec radar-enem-pg-teste psql -U radar -d radar -c "SELECT count(*) AS questoes FROM questoes;"
+ questoes 
+----------
+        3
+(1 row)
+
+
+## Remover o contêiner E o volume, e subir de novo com o mesmo nome de volume
+
+$ docker rm -f radar-enem-pg-teste
+radar-enem-pg-teste
+
+$ docker volume rm radar-enem-pg-teste
+radar-enem-pg-teste
+
+$ docker volume create radar-enem-pg-teste
+radar-enem-pg-teste
+
+$ docker run -d --name radar-enem-pg-teste -e POSTGRES_USER=radar -e POSTGRES_PASSWORD=radar_lab_123 -e POSTGRES_DB=radar -v radar-enem-pg-teste:/var/lib/postgresql/data postgres:16
+<id do contêiner>
+
+$ docker exec radar-enem-pg-teste psql -U radar -d radar -c "SELECT count(*) AS questoes FROM questoes;"
+ERROR:  relation "questoes" does not exist
+LINE 1: SELECT count(*) AS questoes FROM questoes;
+                                         ^
+
+## Recuperação: só é possível porque existe o backup-radar.sql fora do volume
+
+$ docker exec -i radar-enem-pg-teste psql -U radar -d radar -q < backup-radar.sql
+ set_config 
+------------
+ 
+(1 row)
+
+ setval 
+--------
+     33
+(1 row)
+
+ setval 
+--------
+     36
+(1 row)
+
+
+$ docker exec radar-enem-pg-teste psql -U radar -d radar -c "SELECT q.id, p.ano, q.assunto FROM questoes AS q JOIN provas AS p ON p.id = q.prova_id;"
+ id | ano  |  assunto   
+----+------+------------
+  2 | 2025 | Matemática
+  3 | 2024 | Ecologia
+  1 | 2025 | Ecologia
+(3 rows)
+
+
+## Limpeza do teste
+
+$ docker rm -f radar-enem-pg-teste
+radar-enem-pg-teste
+
+$ docker volume rm radar-enem-pg-teste
+radar-enem-pg-teste

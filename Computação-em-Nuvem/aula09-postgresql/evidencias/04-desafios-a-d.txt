@@ -1,0 +1,58 @@
+# Desafios A (filtro), B (atualização), C (FK) e D (NOT NULL), mais CHECK e DELETE
+
+$ docker exec -i radar-enem-pg psql -U radar -d radar -a < sql/04-desafios-a-d.sql
+-- Desafios A a D do roteiro. C e D devem falhar: o erro é o resultado esperado.
+-- A: filtro
+SELECT * FROM questoes
+WHERE assunto = 'Ecologia';
+ id | prova_id | assunto  |                    enunciado                    | dificuldade 
+----+----------+----------+-------------------------------------------------+-------------
+  1 |        1 | Ecologia | Questão demonstrativa sobre ecossistemas        | média
+  3 |        2 | Ecologia | Questão demonstrativa sobre cadeias alimentares | baixa
+(2 rows)
+
+-- B: atualização (conferir o id antes e depois)
+SELECT * FROM questoes WHERE id = 1;
+ id | prova_id | assunto  |                enunciado                 | dificuldade 
+----+----------+----------+------------------------------------------+-------------
+  1 |        1 | Ecologia | Questão demonstrativa sobre ecossistemas | média
+(1 row)
+
+UPDATE questoes
+SET dificuldade = 'baixa'
+WHERE id = 1;
+UPDATE 1
+SELECT * FROM questoes WHERE id = 1;
+ id | prova_id | assunto  |                enunciado                 | dificuldade 
+----+----------+----------+------------------------------------------+-------------
+  1 |        1 | Ecologia | Questão demonstrativa sobre ecossistemas | baixa
+(1 row)
+
+-- C: integridade referencial (prova 999 não existe)
+INSERT INTO questoes
+  (prova_id, assunto, enunciado, dificuldade)
+VALUES
+  (999, 'Teste', 'Registro inválido', 'baixa');
+ERROR:  insert or update on table "questoes" violates foreign key constraint "questoes_prova_id_fkey"
+DETAIL:  Key (prova_id)=(999) is not present in table "provas".
+-- D: restrição NOT NULL
+INSERT INTO questoes (prova_id, assunto, enunciado)
+VALUES (1, NULL, 'Teste de campo obrigatório');
+ERROR:  null value in column "assunto" of relation "questoes" violates not-null constraint
+DETAIL:  Failing row contains (35, 1, null, Teste de campo obrigatório, null).
+-- Extra: a restrição CHECK de dificuldade
+INSERT INTO questoes (prova_id, assunto, enunciado, dificuldade)
+VALUES (1, 'Teste', 'Dificuldade fora da lista', 'difícil');
+ERROR:  new row for relation "questoes" violates check constraint "questoes_dificuldade_check"
+DETAIL:  Failing row contains (36, 1, Teste, Dificuldade fora da lista, difícil).
+-- Extra: uma prova com questões não pode ser apagada
+DELETE FROM provas WHERE id = 1;
+ERROR:  update or delete on table "provas" violates foreign key constraint "questoes_prova_id_fkey" on table "questoes"
+DETAIL:  Key (id)=(1) is still referenced from table "questoes".
+-- Nenhuma das tentativas inválidas gravou registro
+SELECT count(*) AS total_questoes FROM questoes;
+ total_questoes 
+----------------
+              3
+(1 row)
+

@@ -1,0 +1,31 @@
+# Passos 1 a 3: Docker, volume persistente e PostgreSQL
+
+$ docker --version
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+
+$ docker volume create radar-enem-pg
+radar-enem-pg
+
+$ docker run -d --name radar-enem-pg -e POSTGRES_USER=radar -e POSTGRES_PASSWORD=radar_lab_123 -e POSTGRES_DB=radar -p 127.0.0.1:5433:5432 -v radar-enem-pg:/var/lib/postgresql/data postgres:16
+<id do contêiner>
+
+$ docker ps --filter 'name=^radar-enem-pg$' --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+NAMES           IMAGE         STATUS        PORTS
+radar-enem-pg   postgres:16   Up 1 second   127.0.0.1:5433->5432/tcp
+
+$ docker logs radar-enem-pg 2>&1 | grep -E "initdb|ready to accept|listening"
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+LOG:  database system is ready to accept connections
+/usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+LOG:  listening on IPv4 address "0.0.0.0", port 5432
+LOG:  listening on IPv6 address "::", port 5432
+LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+LOG:  database system is ready to accept connections
+
+$ docker volume inspect radar-enem-pg --format "Volume={{.Name}} Driver={{.Driver}} Criado={{.CreatedAt}}"
+Volume=radar-enem-pg Driver=local Criado=2026-11-29T18:47:08-03:00
+
+$ docker inspect radar-enem-pg --format "Montagem: {{range .Mounts}}{{.Type}} {{.Name}} -> {{.Destination}}{{end}}"
+Montagem: volume radar-enem-pg -> /var/lib/postgresql/data
