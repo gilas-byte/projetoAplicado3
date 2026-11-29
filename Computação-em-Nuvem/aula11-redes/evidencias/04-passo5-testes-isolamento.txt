@@ -1,0 +1,83 @@
+# Passo 5: testes de acesso e isolamento
+
+## Teste 1: acesso externo pelo proxy (porta 8082 do hospedeiro)
+
+$ curl -s -i http://localhost:8082/_stcore/health
+HTTP/1.1 200 OK
+Server: nginx/1.31.8
+Date: Sun, 29 Nov 2026 22:25:20 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 2
+Connection: keep-alive
+cache-control: no-cache
+X-Proxy-Layer: frontend-net-dmz
+
+ok
+
+[saída 0]
+
+$ curl -s http://localhost:8082/ | grep -o "<title>.*</title>"
+<title>Streamlit</title>
+
+$ python3 navegar_pelo_proxy.py http://localhost:8082 captura-app-pelo-proxy.png
+HTTP 200, X-Proxy-Layer: frontend-net-dmz
+WebSocket aberto: ['ws://localhost:8082/_stcore/stream']
+Título da aba: Radar ENEM
+Página desenhada pelo app: sim
+Versão no rodapé: v3
+[saída 0]
+
+## Teste 2: proxy -> banco (deve falhar)
+
+$ docker exec radar-enem-proxy ping -c 2 -W 2 radar-db
+ping: bad address 'radar-db'
+[saída 1]
+
+$ docker exec radar-enem-proxy ping -c 2 -W 2 172.23.20.50
+PING 172.23.20.50 (172.23.20.50): 56 data bytes
+
+--- 172.23.20.50 ping statistics ---
+2 packets transmitted, 0 packets received, 100% packet loss
+[saída 1]
+
+$ docker exec radar-enem-proxy nc -zv -w 3 172.23.20.50 5432
+nc: 172.23.20.50 (172.23.20.50:5432): Operation timed out
+[saída 1]
+
+## Teste 3: backend -> banco (deve funcionar)
+## A imagem do Radar ENEM (python:3.12-slim) não tem ping nem nc; o teste usa getent e Python.
+
+$ docker exec radar-enem-backend getent hosts radar-db
+172.23.20.50    radar-db
+[saída 0]
+
+$ docker exec radar-enem-backend python -c "import socket; s = socket.create_connection(('radar-db', 5432), timeout=3); print('conectou em', s.getpeername())"
+conectou em ('172.23.20.50', 5432)
+[saída 0]
+
+## Extra: o banco não tem saída para a internet (backend-net internal)
+
+$ docker exec radar-enem-db ping -c 2 -W 2 8.8.8.8
+PING 8.8.8.8 (8.8.8.8): 56 data bytes
+ping: sendto: Network unreachable
+[saída 1]
+
+## Extra: nenhuma porta do banco publicada no hospedeiro...
+
+$ docker port radar-enem-db
+[saída 0]
+(vazio: nenhuma porta publicada)
+
+$ docker port radar-enem-proxy
+80/tcp -> 127.0.0.1:8082
+[saída 0]
+
+## ...mas o próprio hospedeiro está ligado à ponte da rede interna e alcança o banco
+
+$ ip -br addr show to 172.23.20.0/24
+br-16514e9e76ff  UP             172.23.20.1/24
+[saída 0]
+
+$ python3 -c "import socket; s = socket.create_connection(('172.23.20.50', 5432), timeout=3); print('hospedeiro conectou em', s.getpeername())"
+hospedeiro conectou em ('172.23.20.50', 5432)
+[saída 0]

@@ -1,0 +1,34 @@
+# Desafio 4: acesso administrativo por contêiner efêmero na backend-net (bastion)
+# A senha vem do .env pela variável PGPASSWORD (-e sem valor repassa a do terminal).
+
+$ docker run --rm --network radar-enem-rede_backend-net -e PGPASSWORD postgres:15-alpine psql -h 172.23.20.50 -U radar_admin -d radarenem -c "\l"
+                                                     List of databases
+   Name    |    Owner    | Encoding |  Collate   |   Ctype    | ICU Locale | Locale Provider |      Access privileges
+-----------+-------------+----------+------------+------------+------------+-----------------+-----------------------------
+ postgres  | radar_admin | UTF8     | en_US.utf8 | en_US.utf8 |            | libc            |
+ radarenem | radar_admin | UTF8     | en_US.utf8 | en_US.utf8 |            | libc            |
+ template0 | radar_admin | UTF8     | en_US.utf8 | en_US.utf8 |            | libc            | =c/radar_admin             +
+           |             |          |            |            |            |                 | radar_admin=CTc/radar_admin
+ template1 | radar_admin | UTF8     | en_US.utf8 | en_US.utf8 |            | libc            | =c/radar_admin             +
+           |             |          |            |            |            |                 | radar_admin=CTc/radar_admin
+(4 rows)
+
+[saída 0]
+
+$ docker run --rm --network radar-enem-rede_backend-net -e PGPASSWORD postgres:15-alpine psql -h radar-db -U radar_admin -d radarenem -c "SELECT current_user, inet_server_addr() AS ip_do_banco, inet_client_addr() AS ip_do_bastion;"
+ current_user | ip_do_banco  | ip_do_bastion
+--------------+--------------+---------------
+ radar_admin  | 172.23.20.50 | 172.23.20.2
+(1 row)
+
+[saída 0]
+
+## O mesmo contêiner na frontend-net não encontra o banco
+
+$ docker run --rm --network radar-enem-rede_frontend-net -e PGPASSWORD postgres:15-alpine psql -h radar-db -U radar_admin -d radarenem -c "SELECT 1;"
+psql: error: could not translate host name "radar-db" to address: Try again
+[saída 2]
+
+$ docker run --rm --network radar-enem-rede_frontend-net -e PGPASSWORD -e PGCONNECT_TIMEOUT=5 postgres:15-alpine psql -h 172.23.20.50 -U radar_admin -d radarenem -c "SELECT 1;"
+psql: error: connection to server at "172.23.20.50", port 5432 failed: timeout expired
+[saída 2]

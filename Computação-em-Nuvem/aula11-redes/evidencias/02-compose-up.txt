@@ -1,0 +1,28 @@
+# Passos 2 e 3: docker compose up -d (pasta radar-enem-rede)
+
+$ docker compose up -d
+ Network radar-enem-rede_backend-net  Creating
+ Network radar-enem-rede_backend-net  Created
+ Network radar-enem-rede_frontend-net  Creating
+ Network radar-enem-rede_frontend-net  Created
+ Container radar-enem-db  Creating
+ Container radar-enem-db  Created
+ Container radar-enem-backend  Creating
+ Container radar-enem-backend  Created
+ Container radar-enem-proxy  Creating
+ Container radar-enem-proxy  Created
+ Container radar-enem-db  Starting
+ Container radar-enem-db  Started
+ Container radar-enem-backend  Starting
+ Container radar-enem-backend  Started
+ Container radar-enem-backend  Waiting
+ Container radar-enem-backend  Healthy
+ Container radar-enem-proxy  Starting
+ Container radar-enem-proxy  Started
+
+$ docker ps --filter label=com.docker.compose.project=radar-enem-rede --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+NAMES                IMAGE                STATUS                   PORTS
+radar-enem-proxy     nginx:alpine         Up Less than a second    127.0.0.1:8082->80/tcp
+radar-enem-backend   radar-enem-app:v3    Up 6 seconds (healthy)   8501/tcp
+radar-enem-db        postgres:15-alpine   Up 6 seconds             5432/tcp
+[saída 0]
