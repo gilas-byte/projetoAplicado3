@@ -340,6 +340,29 @@ A Tabela de Contribuição Individual do PDF final usa esses registros: autoria,
 merge de cada PR. A autoria individual por commit continua valendo onde o Plano a prevê: nos
 módulos autorais da AV4, cada um em branch própria com os commits do respectivo autor.
 
+**Divergência de calendário entre as disciplinas.** As exigências desta disciplina de
+Computação em Nuvem chegaram **depois** da entrega da plataforma finalizada na disciplina de
+Projeto Aplicado. Entre elas estão o commit individual de cada integrante, o `.env.example`,
+o script de carga e os ajustes no `docker-compose.yml`. As datas estão no próprio
+repositório:
+
+- a plataforma foi publicada em 19/11/2026 (tag `v1.0-beta`);
+- a versão final da AV6 foi fechada em 24/11/2026 (tag `v1.0`);
+- este roteiro foi executado em 29/11/2026, com entrega em 11/12/2026.
+
+Quando o roteiro chegou, o trabalho já estava desenvolvido e integrado pelas regras do
+Plano de Trabalho, com Pull Request revisado. Criar commits depois disso só para cumprir o
+novo critério produziria uma rastreabilidade artificial, que não corresponde ao modo como o
+produto foi feito.
+
+A situação reflete um **problema de padronização das entregas entre os docentes das
+diferentes disciplinas que compartilham o mesmo projeto**. Não é o primeiro caso: a DL-07
+(08/11/2026) registra que a disciplina de Engenharia de Dados fixou o relatório final para
+19/11/2026, e não para a data do AVA (24/11/2026), o que obrigou a equipe a refazer o
+cronograma e cortar um módulo. Para os próximos projetos integradores, a sugestão é combinar
+entre os docentes, no início do semestre, um conjunto comum de critérios e datas: forma de
+rastrear a contribuição individual, artefatos obrigatórios e prazos.
+
 A **proteção da branch `main`** proposta no Desafio 1.3 (PR obrigatório, 1 aprovação e CI)
 transforma essa regra combinada em regra imposta pelo GitHub.
 
