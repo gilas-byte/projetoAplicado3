@@ -41,7 +41,8 @@ class Resposta:
 
 def rede(saude="ok", pagina="ok", sondagem="protegido"):
     """Monta um urlopen falso. Cada parte pode ser "ok", "erro_http", "sem_resposta"
-    (saúde e página) ou "protegido", "exposto", "erro_http", "sem_resposta" (sondagem)."""
+    (saúde e página) ou "protegido", "exposto", "erro_http" (404), "recusado_400", "erro_5xx",
+    "sem_resposta" (sondagem)."""
 
     def urlopen(requisicao, timeout=None):
         url = requisicao.full_url if hasattr(requisicao, "full_url") else requisicao
@@ -57,6 +58,10 @@ def rede(saude="ok", pagina="ok", sondagem="protegido"):
         if modo == "erro_http":
             raise urllib.error.HTTPError(url, 503 if caminho in ("/", "/_stcore/health") else 404,
                                          "erro", {}, None)
+        if modo == "erro_5xx":
+            raise urllib.error.HTTPError(url, 502, "Bad Gateway", {}, None)
+        if modo == "recusado_400":
+            raise urllib.error.HTTPError(url, 400, "Bad Request", {}, None)
         if modo == "exposto" and "dist_exata" in caminho:
             return Resposta(200, b"PAR1" + b"\x00" * 16)
         return Resposta(200)
@@ -109,6 +114,19 @@ class TestCodigoDeSaida(unittest.TestCase):
         self.assertEqual(codigo, 1)
         self.assertIn('"privacidade": "inconclusivo"', texto)
         self.assertIn("SONDAGEM INCONCLUSIVA", texto)
+
+    def test_5xx_na_sondagem_e_inconclusivo(self):
+        # App caído logo depois da checagem de saúde: o Replit responde 502 às sondagens, e
+        # nada foi conferido (revisão do PR #46). Antes, contava como protegido.
+        codigo, texto = executar(sondagem="erro_5xx")
+        self.assertEqual(codigo, 1)
+        self.assertIn('"privacidade": "inconclusivo"', texto)
+
+    def test_400_na_sondagem_conta_como_protegido(self):
+        # O Streamlit recusa caminhos com ".." com 400: resposta do servidor, nada entregue.
+        codigo, texto = executar(sondagem="recusado_400")
+        self.assertEqual(codigo, 0)
+        self.assertIn('"privacidade": "protegido"', texto)
 
     def test_erro_http_na_sondagem_conta_como_protegido(self):
         # 404 ou 403 é resposta do servidor sem entregar o arquivo: protegido.

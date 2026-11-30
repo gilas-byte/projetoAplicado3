@@ -619,10 +619,12 @@ def posicao_simples(itens: list[tuple[str, str, str]]) -> go.Figure | None:
             font=dict(family="IBM Plex Sans, sans-serif", size=13),
         )
     fig.update_layout(
-        barmode="overlay", showlegend=False, margin=dict(l=10, r=30, t=30, b=10),
+        barmode="overlay", showlegend=False, margin=dict(l=10, r=30, t=30, b=30),
         xaxis=dict(range=[0, 100], tickvals=[0, 25, 50, 75, 100],
                    ticktext=["0%", "25%", "50%", "75%", "100%"],
-                   title="% do grupo com nota menor que a sua (empates contam metade)"),
+                   # Em duas linhas: numa tela de 390 px o título numa linha só saía cortado
+                   # dos dois lados (revisão do PR #46).
+                   title="% do grupo com nota menor que a sua<br>(empates contam metade)"),
         yaxis=dict(autorange="reversed", showticklabels=False, showgrid=False, zeroline=False,
                    range=[len(linhas) - 0.5, -0.9]),
     )

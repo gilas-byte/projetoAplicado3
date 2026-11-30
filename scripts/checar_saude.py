@@ -11,9 +11,9 @@ p50, p95 e máximo. Serve para três coisas da AV6:
   disponibilidade (UptimeRobot, por exemplo) para a mesma URL de saúde;
 - conferência de privacidade: tenta baixar os artefatos por caminhos óbvios (inclusive
   pelo servidor de arquivos estáticos, com "..") e falha se algum responder com um
-  arquivo Parquet (ADR-001: a CDF exata nunca pode ser servida). Uma sondagem que não
-  recebe resposta HTTP é "inconclusiva" e também falha: não prova que o artefato está
-  protegido.
+  arquivo Parquet (ADR-001: a CDF exata nunca pode ser servida). Uma sondagem sem
+  resposta HTTP, ou com erro 5xx, é "inconclusiva" e também falha: não prova que o
+  artefato está protegido.
 
 Código de saída: 2 se algum artefato foi servido; 1 se o endpoint de saúde, a página
 inicial ou alguma sondagem falharam; 0 se tudo respondeu e nada foi exposto.
@@ -70,10 +70,11 @@ def sondar_artefatos(base: str, tempo_limite: float) -> dict[str, list[str]]:
     """Tenta baixar cada artefato pelos caminhos sondados e separa o resultado em três.
 
     - "expostos": o caminho devolveu um Parquet (assinatura PAR1). Deve ser lista vazia.
-    - "inconclusivos": a sondagem não chegou a uma resposta HTTP (tempo esgotado, conexão
-      recusada, DNS). Não prova que o artefato está protegido, então também falha.
-    - os demais caminhos responderam (200 com a própria página do Streamlit, ou 4xx/5xx)
-      sem entregar um Parquet: protegidos.
+    - "inconclusivos": a sondagem não chegou a uma resposta útil (tempo esgotado, conexão
+      recusada, DNS, ou erro 5xx do servidor). Não prova que o artefato está protegido,
+      então também falha.
+    - os demais caminhos responderam (200 com a própria página do Streamlit, ou 4xx) sem
+      entregar um Parquet: protegidos.
 
     O Streamlit responde 200 com a própria página para caminhos desconhecidos, então o
     status não basta: o que importa é o conteúdo não ser um Parquet.
@@ -86,8 +87,12 @@ def sondar_artefatos(base: str, tempo_limite: float) -> dict[str, list[str]]:
                 with urllib.request.urlopen(urllib.request.Request(base + caminho), timeout=tempo_limite) as r:
                     if r.read(4) == b"PAR1":
                         expostos.append(caminho)
-            except urllib.error.HTTPError:
-                pass  # o servidor respondeu com erro HTTP: nada foi entregue
+            except urllib.error.HTTPError as erro:
+                # 4xx: o servidor recusou o caminho (o Streamlit responde 400 a ".."): protegido.
+                # 5xx: o app pode ter caído logo depois da checagem de saúde (502/503 do
+                # Replit), e então nada foi conferido de verdade: inconclusivo (revisão do PR #46).
+                if erro.code >= 500:
+                    inconclusivos.append(caminho)
             except (urllib.error.URLError, TimeoutError, OSError):
                 inconclusivos.append(caminho)
     return {"expostos": expostos, "inconclusivos": inconclusivos}

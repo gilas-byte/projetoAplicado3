@@ -39,10 +39,11 @@ capítulo autoral.
 
 - **Tag:** `v1.0`, criada em 24/11/2026 no commit `48a32cd` (merge do PR #39, pente fino,
   DL-10). Ela marca a versão do produto descrita no relatório da AV6 (PR #40).
-- **Publicação:** a republicação de 24/11/2026 foi a do PR #38, anterior ao pente fino. A
-  produção passou a rodar o pente fino na republicação feita a partir da `main` depois da
-  medição de linha de base pelo navegador (PR #45, `docs/deploy/medicoes/`), registrada em
-  `docs/deploy/replit.md`.
+- **Publicação:** a republicação de 24/11/2026 foi a do PR #38, anterior ao pente fino. O
+  pente fino entrou no ar na republicação de 30/11/2026, feita a partir da `main`
+  (`c93ba9b`) depois da medição de linha de base pelo navegador (PR #45,
+  `docs/deploy/medicoes/`). O registro dessa republicação, com a medição do depois, vai
+  para `docs/deploy/replit.md` no PR da tarefa F da issue #43.
 - **Link público:** o mesmo da beta, registrado no README.
 - **Artefatos publicados:** os mesmos cinco da beta, conferidos por
   `scripts/auditar_artefatos.py` antes de cada publicação.
