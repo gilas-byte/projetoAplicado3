@@ -205,30 +205,43 @@ Tempos em segundos. "Seguintes" são as execuções 2 a 5 (p50 / p95; com 4 exec
 | Consulta | Medida | Antes | Depois | Variação (p50) |
 | --- | --- | --- | --- | --- |
 | Territorial | Primeira abertura (carga) | 18,0 | 13,3 | −26% |
-| Territorial | Primeira execução: clique até a página completa | 5,4 | 11,7 | +117% |
+| Territorial | Primeira execução: clique até o resultado | 2,15 | 1,14 | −47% |
+| Territorial | Primeira execução: clique até a página completa | 5,4 | 11,7 | não comparável (ver nota) |
 | Territorial | Seguintes: carga | 3,24 / 3,57 | 4,27 / 5,14 | +32% |
 | Territorial | Seguintes: clique até o resultado | 1,82 / 1,84 | 1,01 / 1,01 | −45% |
-| Territorial | Seguintes: clique até a página completa | 4,06 / 4,15 | 1,31 / 1,37 | −68% |
+| Territorial | Seguintes: clique até a página completa | 4,06 / 4,15 | 1,31 / 1,37 | não comparável (ver nota) |
 | Início | Seguintes: carga | 2,09 / 2,19 | 4,38 / 4,85 | +110% |
 | Início | Seguintes: clique até o resultado | 0,51 / 0,59 | 0,34 / 0,34 | −34% |
-| Início | Seguintes: clique até a página completa | 1,92 / 2,00 | 0,43 / 0,45 | −78% |
+| Início | Seguintes: clique até a página completa | 1,92 / 2,00 | 0,43 / 0,45 | não comparável (ver nota) |
 
-**Leitura.** A consulta ficou mais rápida: do clique até a página completa, o territorial
-caiu de 4,1 s para 1,3 s, e a página inicial, de 1,9 s para 0,4 s. É o efeito esperado do
-`st.cache_resource`, que deixou de copiar o artefato inteiro (até 37 MB) a cada execução da
-página, sem trocar de máquina nem de custo. Dois números foram na direção contrária e ainda
-não têm causa identificada:
+**Limitações.** As duas medições foram feitas em horários diferentes (antes às 23h, depois
+às 10h), e a rede do computador da equipe não foi medida nos dois horários. O monitor, que
+mede sempre da mesma origem (GitHub Actions), não mostra servidor mais lento no "depois"
+(health com p50 de 616 ms às 10:17 de 30/11, contra 722 ms às 23:45 de 29/11).
 
-1. **A abertura da página (carga) ficou mais lenta** nas duas consultas, em cerca de 1 s no
-   territorial e 2 s na página inicial.
-2. **A primeira consulta do territorial** levou 11,7 s do clique até a página completa,
-   contra 5,4 s antes.
+**"Página completa" não é comparável.** Cada execução abre uma sessão nova do navegador,
+como numa primeira visita. O componente de gráficos do Streamlit (4,7 MB) só é baixado
+depois do clique, e o servidor entrega os arquivos sem compressão. O script considera a
+página pronta depois de 1 s sem mudança no conteúdo. No "depois", ele encerrou antes de o
+gráfico ser desenhado: as capturas mostram o espaço reservado no lugar da barra. No
+"antes", o gráfico entrou na conta. Conferido em navegador comum em 30/11 às 10:41: os
+gráficos são desenhados normalmente em produção.
 
-As duas medições não foram feitas no mesmo horário: o "antes" foi às 23h e o "depois", às
-10h. O tempo de resposta do health pela rede também estava mais alto no "depois" (p50 de
-616 ms no monitor, contra 390 ms na republicação de 24/11). Para separar o efeito do horário
-do efeito do código, a medição "depois" vai ser repetida à noite, perto do horário do
-"antes", antes de fechar a tabela do item 12.
+**Ganho comparável:** do clique até o resultado, o territorial caiu de 1,82 s para 1,01 s
+(−45%; na primeira execução, de 2,15 s para 1,14 s), e a página inicial, de 0,51 s para
+0,34 s (−34%), na mesma máquina e no mesmo custo. É o efeito do `st.cache_resource`, que
+deixou de copiar o artefato (até 37 MB) a cada execução.
+
+**Hipóteses para as pioras.** A carga mais lenta e a primeira consulta do territorial
+(11,7 s até a página completa, com o resultado em 1,1 s) incluem o download do front-end
+sem compressão, cerca de 9 MB numa primeira visita, pela rede do cliente. Na primeira
+consulta pode ter contado também o processo novo: ele nasceu às 09:56, e aquela foi a
+primeira requisição dele. O código da v1.0.1 não acrescentou trabalho na abertura da
+página.
+
+**Para a v1.1:** (1) o `medir_producao.py` deve esperar os gráficos desenhados
+(`.js-plotly-plot .main-svg`) antes de marcar "completo"; (2) avaliar compressão dos
+arquivos estáticos, o que reduziria a primeira visita.
 
 ## Checklist de privacidade antes de divulgar o link
 
