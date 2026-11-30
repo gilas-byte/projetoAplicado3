@@ -281,7 +281,7 @@ def main() -> int:
                 captura = SAIDA / f"{prefixo}-{consulta.nome}.png" if args.gravar and ultima else None
                 if captura is not None:
                     SAIDA.mkdir(parents=True, exist_ok=True)
-                execucao = {"n": i + 1, **executar(navegador, base, consulta, tempo_limite_ms, captura)}
+                execucao = {"execucao": i + 1, **executar(navegador, base, consulta, tempo_limite_ms, captura)}
                 execucoes.append(execucao)
                 situacao = execucao.get("erro") or (
                     f"carga {execucao['carga_ms']:.0f} ms, resultado {execucao['resultado_ms']:.0f} ms, "
