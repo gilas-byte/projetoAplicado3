@@ -171,7 +171,65 @@ Duas ressalvas para ler os números:
    O rodapé do app mostra o commit dos dados (`94f6a36`), que é o
    merge local feito pelo Replit ao importar a `main`.
 
-## Checklist de privacidade antes de divulgar o link
+## Republicações de 30/11/2026
+
+| Hora (Brasília) | Build | Código | Conferência |
+| --- | --- | --- | --- |
+| 00:36 | `670fea32` | `c93ba9b` (pente fino do PR #39, tag `v1.0`, e medição do PR #45) | `checar_saude.py`: saúde 20 de 20 e nenhum artefato exposto. Houve dois builds manuais (00:28 e 00:36); vale o segundo. O Replit acrescentou pacotes Nix ao `.replit` no commit automático `71751ae` (autor "Deployment") |
+| 09:53 a 09:56 | `ae45ab86` | `c212a7f` (merge do PR #46, v1.0.1) | Commit automático `b86721c` ("Published your App") sem diferença contra `c212a7f`, inclusive no `.replit`. Manifesto auditado às 09:46 com `versao_codigo_git` = `c212a7f`. Logs sem erro nem falta de memória (as 42 falhas de health são da inicialização). `checar_saude.py --vezes 20` às 10:05: saída 0, saúde e página 20 de 20, `privacidade: protegido` |
+
+Depois da segunda republicação, o monitor foi disparado à mão às 10:17
+([execução 46426945669](https://github.com/gilas-byte/projetoAplicado3/actions/runs/46426945669)):
+sucesso, `/_stcore/health` com p50 de 616 ms, página inicial com p50 de 679 ms, nenhum
+artefato exposto e nenhuma sondagem inconclusiva. Os agendamentos não tinham rodado desde
+as 23:45 de 29/11.
+
+## Antes x depois pelo navegador (issue #43, tarefas B e F)
+
+Medição de fora do Replit, pelo link público, com `scripts/medir_producao.py` (Playwright
+1.60, Chromium 148), na mesma máquina e na mesma rede, 5 execuções por consulta, cada uma
+numa sessão nova. Consulta representativa (item 9 do checklist): Recorte territorial,
+Matemática, edição 2022, nota 650, UF SC. Controle: página Início com a mesma nota. As 20
+execuções mostraram o valor esperado (Brasil 81,4%) e nenhuma falhou.
+
+- **Antes:** 29/11/2026, 23:17 (Brasília), produção com o código do PR #38 (rodapé
+  `f2d6a92`), artefatos com `st.cache_data`. Arquivo
+  [`producao-antes-2026-11-29.json`](medicoes/producao-antes-2026-11-29.json).
+- **Depois:** 30/11/2026, 10:14 (Brasília), v1.0.1 (rodapé `c212a7f`), artefatos com
+  `st.cache_resource` (PR #39) e o cache do territorial frio. Arquivo
+  [`producao-depois-2026-11-30.json`](medicoes/producao-depois-2026-11-30.json).
+
+Tempos em segundos. "Seguintes" são as execuções 2 a 5 (p50 / p95; com 4 execuções, o p95
+é o maior valor).
+
+| Consulta | Medida | Antes | Depois | Variação (p50) |
+| --- | --- | --- | --- | --- |
+| Territorial | Primeira abertura (carga) | 18,0 | 13,3 | −26% |
+| Territorial | Primeira execução: clique até a página completa | 5,4 | 11,7 | +117% |
+| Territorial | Seguintes: carga | 3,24 / 3,57 | 4,27 / 5,14 | +32% |
+| Territorial | Seguintes: clique até o resultado | 1,82 / 1,84 | 1,01 / 1,01 | −45% |
+| Territorial | Seguintes: clique até a página completa | 4,06 / 4,15 | 1,31 / 1,37 | −68% |
+| Início | Seguintes: carga | 2,09 / 2,19 | 4,38 / 4,85 | +110% |
+| Início | Seguintes: clique até o resultado | 0,51 / 0,59 | 0,34 / 0,34 | −34% |
+| Início | Seguintes: clique até a página completa | 1,92 / 2,00 | 0,43 / 0,45 | −78% |
+
+**Leitura.** A consulta ficou mais rápida: do clique até a página completa, o territorial
+caiu de 4,1 s para 1,3 s, e a página inicial, de 1,9 s para 0,4 s. É o efeito esperado do
+`st.cache_resource`, que deixou de copiar o artefato inteiro (até 37 MB) a cada execução da
+página, sem trocar de máquina nem de custo. Dois números foram na direção contrária e ainda
+não têm causa identificada:
+
+1. **A abertura da página (carga) ficou mais lenta** nas duas consultas, em cerca de 1 s no
+   territorial e 2 s na página inicial.
+2. **A primeira consulta do territorial** levou 11,7 s do clique até a página completa,
+   contra 5,4 s antes.
+
+As duas medições não foram feitas no mesmo horário: o "antes" foi às 23h e o "depois", às
+10h. O tempo de resposta do health pela rede também estava mais alto no "depois" (p50 de
+616 ms no monitor, contra 390 ms na republicação de 24/11). Para separar o efeito do horário
+do efeito do código, a medição "depois" vai ser repetida à noite, perto do horário do
+"antes", antes de fechar a tabela do item 12.
+
 
 Conferido na beta em 18 e 19/11/2026:
 
