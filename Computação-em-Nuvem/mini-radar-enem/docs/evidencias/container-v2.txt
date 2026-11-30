@@ -1,0 +1,44 @@
+Evidencia gerada em 29/11/2026 14:34:31
+
+$ docker images radar-enem:v2
+IMAGE           ID             DISK USAGE   CONTENT SIZE   EXTRA
+radar-enem:v2   fe1d75bc3873        132MB             0B        
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+
+$ docker ps --filter name=radar-enem-evidencia
+CONTAINER ID   IMAGE           COMMAND           CREATED        STATUS        PORTS                                         NAMES
+90efe6d57d28   radar-enem:v2   "python app.py"   1 second ago   Up 1 second   0.0.0.0:8080->5000/tcp, [::]:8080->5000/tcp   radar-enem-evidencia
+
+$ GET http://localhost:8080/ -> 200
+{"disciplina":"Computacao em Nuvem","projeto":"Radar ENEM","status":"online"}
+
+$ GET http://localhost:8080/health -> 200
+{"status":"healthy"}
+
+$ GET http://localhost:8080/aluno/Vinicius -> 200
+{"aluno":"Vinicius","ambiente":"producao","mensagem":"Bem-vindo ao Mini Radar ENEM"}
+
+$ GET http://localhost:8080/nota/650 -> 200
+{"classificacao":"acima de 600","nota":650}
+
+$ GET http://localhost:8080/nota/550 -> 200
+{"classificacao":"abaixo de 600","nota":550}
+
+$ GET http://localhost:8080/info -> 200
+{"edicoes_enem":[2019,2020,2021,2022],"versao":"2.0"}
+
+$ docker logs radar-enem-evidencia
+* Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.17.0.2:5000
+Press CTRL+C to quit
+172.17.0.1 - - [29/Nov/2026 17:34:32] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [29/Nov/2026 17:34:32] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [29/Nov/2026 17:34:32] "GET /health HTTP/1.1" 200 -
+172.17.0.1 - - [29/Nov/2026 17:34:32] "GET /aluno/Vinicius HTTP/1.1" 200 -
+172.17.0.1 - - [29/Nov/2026 17:34:32] "GET /nota/650 HTTP/1.1" 200 -
+172.17.0.1 - - [29/Nov/2026 17:34:32] "GET /nota/550 HTTP/1.1" 200 -
+172.17.0.1 - - [29/Nov/2026 17:34:32] "GET /info HTTP/1.1" 200 -

@@ -1,0 +1,94 @@
+# Passos 4 a 7: tabelas, dados de teste e consultas
+
+$ docker exec -i radar-enem-pg psql -U radar -d radar -a < sql/01-tabelas.sql
+-- Passo 5 do roteiro: duas tabelas relacionadas (dados fictícios).
+CREATE TABLE provas (
+  id SERIAL PRIMARY KEY,
+  ano INTEGER NOT NULL,
+  nome TEXT NOT NULL
+);
+CREATE TABLE
+CREATE TABLE questoes (
+  id SERIAL PRIMARY KEY,
+  prova_id INTEGER NOT NULL REFERENCES provas(id),
+  assunto TEXT NOT NULL,
+  enunciado TEXT NOT NULL,
+  dificuldade TEXT CHECK (
+    dificuldade IN ('baixa', 'média', 'alta')
+  )
+);
+CREATE TABLE
+\d provas
+                            Table "public.provas"
+ Column |  Type   | Collation | Nullable |              Default               
+--------+---------+-----------+----------+------------------------------------
+ id     | integer |           | not null | nextval('provas_id_seq'::regclass)
+ ano    | integer |           | not null | 
+ nome   | text    |           | not null | 
+Indexes:
+    "provas_pkey" PRIMARY KEY, btree (id)
+Referenced by:
+    TABLE "questoes" CONSTRAINT "questoes_prova_id_fkey" FOREIGN KEY (prova_id) REFERENCES provas(id)
+
+\d questoes
+                               Table "public.questoes"
+   Column    |  Type   | Collation | Nullable |               Default                
+-------------+---------+-----------+----------+--------------------------------------
+ id          | integer |           | not null | nextval('questoes_id_seq'::regclass)
+ prova_id    | integer |           | not null | 
+ assunto     | text    |           | not null | 
+ enunciado   | text    |           | not null | 
+ dificuldade | text    |           |          | 
+Indexes:
+    "questoes_pkey" PRIMARY KEY, btree (id)
+Check constraints:
+    "questoes_dificuldade_check" CHECK (dificuldade = ANY (ARRAY['baixa'::text, 'média'::text, 'alta'::text]))
+Foreign-key constraints:
+    "questoes_prova_id_fkey" FOREIGN KEY (prova_id) REFERENCES provas(id)
+
+
+$ docker exec -i radar-enem-pg psql -U radar -d radar -a < sql/02-dados.sql
+-- Passo 6 do roteiro: dados de teste fictícios.
+INSERT INTO provas (ano, nome) VALUES
+  (2025, 'ENEM regular'),
+  (2024, 'ENEM regular');
+INSERT 0 2
+INSERT INTO questoes
+  (prova_id, assunto, enunciado, dificuldade)
+VALUES
+  (1, 'Ecologia',
+   'Questão demonstrativa sobre ecossistemas', 'média'),
+  (1, 'Matemática',
+   'Questão demonstrativa sobre funções', 'alta'),
+  (2, 'Ecologia',
+   'Questão demonstrativa sobre cadeias alimentares', 'baixa');
+INSERT 0 3
+
+$ docker exec -i radar-enem-pg psql -U radar -d radar -a < sql/03-consultas.sql
+-- Passo 7 do roteiro: cada tabela e depois o JOIN.
+SELECT * FROM provas;
+ id | ano  |     nome     
+----+------+--------------
+  1 | 2025 | ENEM regular
+  2 | 2024 | ENEM regular
+(2 rows)
+
+SELECT * FROM questoes;
+ id | prova_id |  assunto   |                    enunciado                    | dificuldade 
+----+----------+------------+-------------------------------------------------+-------------
+  1 |        1 | Ecologia   | Questão demonstrativa sobre ecossistemas        | média
+  2 |        1 | Matemática | Questão demonstrativa sobre funções             | alta
+  3 |        2 | Ecologia   | Questão demonstrativa sobre cadeias alimentares | baixa
+(3 rows)
+
+SELECT q.id, p.ano, q.assunto, q.dificuldade
+FROM questoes AS q
+JOIN provas AS p ON p.id = q.prova_id
+ORDER BY p.ano DESC, q.assunto;
+ id | ano  |  assunto   | dificuldade 
+----+------+------------+-------------
+  1 | 2025 | Ecologia   | média
+  2 | 2025 | Matemática | alta
+  3 | 2024 | Ecologia   | baixa
+(3 rows)
+

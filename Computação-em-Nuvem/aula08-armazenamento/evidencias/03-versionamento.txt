@@ -1,0 +1,27 @@
+Desafio 3: versionamento, 29/11/2026 16:21
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 sh -c 'echo "versao 1" > /dados/resultados_v1.txt && echo "versao 2" > /dados/resultados_v2.txt'
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 ls -lh /dados
+total 20K
+-rw-r--r-- 1 root root 14 Nov 29 19:20 backup.txt
+-rw-r--r-- 1 root root  9 Nov 29 19:21 resultados_v1.txt
+-rw-r--r-- 1 root root  9 Nov 29 19:21 resultados_v2.txt
+-rw-r--r-- 1 root root 12 Nov 29 19:18 teste.txt
+-rw-r--r-- 1 root root 20 Nov 29 19:18 versao.txt
+
+## Radar ENEM: versoes de backup por data
+
+$ docker run --rm -v radar-artefatos:/dados:ro -v ./lab/backup-radar:/backup ubuntu:22.04 tar czf /backup/artefatos-2026-11-29-restaurado.tar.gz -C /dados .
+
+$ ls -lh backup-radar
+total 16M
+-rw-r--r-- 1 root root 8,0M nov 29 16:21 artefatos-2026-11-29-restaurado.tar.gz
+-rw-r--r-- 1 root root 8,0M nov 29 16:20 artefatos-2026-11-29.tar.gz
+-rw-r--r-- 1 root root   14 nov 29 16:20 backup.txt
+# o projeto ja identifica cada versao dos artefatos por hash e manifesto
+
+$ 'grep -o "\"versao_codigo_git\"[^,]*\|\"gerado_em_utc\"[^,]*" data/analytics/_manifesto_*.json'
+"gerado_em_utc": "2026-10-13T23:53:03.084235+00:00"
+"gerado_em_utc": "2026-11-02T23:53:23.808075+00:00"
+"versao_codigo_git": "9a56663

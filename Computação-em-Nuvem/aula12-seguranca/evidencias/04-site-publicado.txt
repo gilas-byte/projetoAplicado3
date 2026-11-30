@@ -1,0 +1,13 @@
+# Site publicado no Replit: transporte e cabeçalhos
+
+$ curl -sS -o /dev/null -D - http://radarenem-projetoaplicado3-kirasapiens.replit.app/
+HTTP/1.1 301 Moved Permanently
+Location: https://radarenem-projetoaplicado3-kirasapiens.replit.app:443/
+
+$ curl -sS -o /dev/null -D - https://radarenem-projetoaplicado3-kirasapiens.replit.app/_stcore/health
+HTTP/2 200
+content-type: text/plain; charset=utf-8
+server: uvicorn
+strict-transport-security: max-age=63072000; includeSubDomains
+alt-svc: h3=":443"; ma=2592000
+

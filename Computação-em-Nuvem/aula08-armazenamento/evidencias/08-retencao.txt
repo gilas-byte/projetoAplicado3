@@ -1,0 +1,26 @@
+Desafio 8: retencao, 29/11/2026 16:24
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 find /dados -maxdepth 1 -type f -printf %f\n
+resultados_v1.txt
+versao.txt
+teste.txt
+compartilhado.txt
+contador.lock
+backup.txt
+instancia.txt
+resultados_v2.txt
+contador.txt
+
+$ docker run --rm -v radar-artefatos:/dados ubuntu:22.04 find /dados -maxdepth 1 -type f -printf '%f %s bytes\n'
+dist_notas.parquet 258357 bytes
+_auditoria_limites.json 1501 bytes
+dist_exata.parquet 395658 bytes
+_manifesto_analytics.json 3040 bytes
+dist_territorial.parquet 7960628 bytes
+_manifesto_territorial.json 21598 bytes
+
+$ ls -l backup-radar
+total 16300
+-rw-r--r-- 1 root root 8341566 nov 29 16:21 artefatos-2026-11-29-restaurado.tar.gz
+-rw-r--r-- 1 root root 8341563 nov 29 16:20 artefatos-2026-11-29.tar.gz
+-rw-r--r-- 1 root root      14 nov 29 16:20 backup.txt

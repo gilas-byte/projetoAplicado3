@@ -1,0 +1,57 @@
+Etapa 4, 29/11/2026 16:03
+
+## Portas
+
+$ docker port radar-enem
+8501/tcp -> 127.0.0.1:5000
+
+$ ss -ltn (porta 5000 no hospedeiro)
+LISTEN 0      4096                               127.0.0.1:5000       0.0.0.0:*          
+
+## Conteudo da imagem
+
+$ docker run --rm --entrypoint sh radar-enem-app:v2 -c ls -a /app; echo "arquivos de dados na imagem: $(find / -xdev \( -name "*.parquet" -o -name "*.csv" -o -name "*.zip" \) 2>/dev/null | wc -l)"; echo "usuario: $(id -un)"
+.
+..
+.streamlit
+app
+requirements.txt
+scripts
+arquivos de dados na imagem: 35
+
+$ docker run --rm --entrypoint python radar-enem-app:v2 (contagem por pasta)
+20 /usr/local/lib/python3.12/site-packages/numpy/_core/tests/data
+10 /usr/local/lib/python3.12/site-packages/numpy/random/tests/data
+4 /usr/local/lib/python3.12/site-packages/pyarrow/tests/data/parquet
+1 /usr/local/lib/python3.12/site-packages/altair/datasets/_metadata
+fora de site-packages: nenhum
+usuario: radar
+
+## Credenciais e dados no repositorio
+
+$ git ls-files | grep -E (parquet, csv, zip, env, secrets)
+0
+
+$ git grep -E (senha, token, chave privada, AKIA, ghp_)
+(fim da busca)
+
+## Chamada externa no inicio do Streamlit
+Antes: o log de inicio mostrava "External URL: http://[IP publico omitido]:8501".
+Mudanca: STREAMLIT_BROWSER_SERVER_ADDRESS=localhost no radar.env; container recriado.
+
+$ docker rm -f radar-enem
+radar-enem
+
+$ docker run -d --name radar-enem -p 127.0.0.1:5000:8501 --env-file Computação-em-Nuvem/aula07-producao/radar.env -v /home/vinicius_joacir/Faculdade/Projeto-Aplicado-III/projetoAplicado3/data/analytics:/dados:ro --memory 512m radar-enem-app:v2
+934b8eb047fd0386be8b4bbe7b17c19be60750108e03630da4877ec2ad9d7cea
+
+$ curl -s -w  (HTTP %{http_code})\n http://localhost:5000/_stcore/health
+ok (HTTP 200)
+
+$ docker logs radar-enem
+2026-11-29 19:03:33.875 Uvicorn server started on 0.0.0.0:8501
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://localhost:8501
+

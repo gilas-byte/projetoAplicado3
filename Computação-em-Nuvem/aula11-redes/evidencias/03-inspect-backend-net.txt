@@ -1,0 +1,65 @@
+# Captura 1: docker network inspect radar-enem-rede_backend-net
+
+$ docker network inspect radar-enem-rede_backend-net
+[
+    {
+        "Name": "radar-enem-rede_backend-net",
+        "Id": "16514e9e76ff107505dc475df0461323e121e0696e09190ee6c71869384ab6e0",
+        "Created": "2026-11-29T19:25:14.492285936-03:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.23.20.0/24",
+                    "IPRange": "",
+                    "Gateway": "172.23.20.1"
+                }
+            ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+            "com.docker.compose.network": "backend-net",
+            "com.docker.compose.project": "radar-enem-rede",
+            "com.docker.compose.version": "2.29.7"
+        },
+        "Containers": {
+            "a5d95a9908f79727bdd6109b0ea19dbd8f098fbf9e9ad245db935298dbd22b9d": {
+                "Name": "radar-enem-backend",
+                "EndpointID": "f8426f3014fa32d5c0f9755c8281dac3eeed8ac2c72fe91afb2f35569522d122",
+                "MacAddress": "82:70:94:85:70:58",
+                "IPv4Address": "172.23.20.20/24",
+                "IPv6Address": ""
+            },
+            "ef48fb36ff007dcea950ffd392eba7baa3b0de4ef8e9917a82cb5fd390911f2a": {
+                "Name": "radar-enem-db",
+                "EndpointID": "34b400faa43595333667a4eabb3d56f52d272eabd1eb8cd554a75d39e0c4fa81",
+                "MacAddress": "c6:89:24:af:18:91",
+                "IPv4Address": "172.23.20.50/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.23.20.0/24": {
+                        "IPsInUse": 5,
+                        "DynamicIPsAvailable": 251
+                    }
+                }
+            }
+        }
+    }
+]
+[saída 0]

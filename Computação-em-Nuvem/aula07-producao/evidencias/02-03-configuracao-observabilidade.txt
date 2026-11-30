@@ -1,0 +1,47 @@
+Etapas 2 e 3, 29/11/2026 16:02 (limite de 512 MB escolhido para provocar o incidente da etapa 5)
+
+$ docker run -d --name radar-enem -p 127.0.0.1:5000:8501 --env-file Computação-em-Nuvem/aula07-producao/radar.env -v /home/vinicius_joacir/Faculdade/Projeto-Aplicado-III/projetoAplicado3/data/analytics:/dados:ro --memory 512m radar-enem-app:v2
+b140713ad1fcb24f7e7e9a1966873c83a2af0eb1ae6088f3c5af100074b446f2
+
+$ curl -s -w  (HTTP %{http_code})\n http://localhost:5000/_stcore/health
+ok (HTTP 200)
+
+$ docker ps --filter name=radar-enem
+CONTAINER ID   IMAGE               COMMAND                  CREATED          STATUS                    PORTS                      NAMES
+b140713ad1fc   radar-enem-app:v2   "streamlit run app/a…"   25 seconds ago   Up 25 seconds (healthy)   127.0.0.1:5000->8501/tcp   radar-enem
+
+$ python3 -B Computação-em-Nuvem/aula07-producao/simular_usuario.py inicio
+inicio: pagina carregada; alertas: nenhum
+
+$ docker stats --no-stream radar-enem
+CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O   PIDS
+b140713ad1fc   radar-enem   0.35%     154.4MiB / 512MiB   30.15%    93.7kB / 3.06MB   0B / 0B     30
+
+$ docker logs radar-enem
+2026-11-29 19:02:05.536 Uvicorn server started on 0.0.0.0:8501
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8501
+  Network URL: http://172.17.0.2:8501
+  External URL: http://[IP público omitido]:8501
+
+
+$ docker inspect radar-enem (trechos)
+Imagem: radar-enem-app:v2
+Estado: running | Saude: healthy | Reinicios: 0
+Health check: ["CMD-SHELL","python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=4)\""]
+Usuario: radar | Limite de memoria (bytes): 536870912
+Portas: {"8501/tcp":[{"HostIp":"127.0.0.1","HostPort":"5000"}]}
+Volumes: /home/vinicius_joacir/Faculdade/Projeto-Aplicado-III/projetoAplicado3/data/analytics -> /dados (somente leitura: true)
+Variaveis: RADAR_DIST_NOTAS=/dados/dist_notas.parquet
+RADAR_DIST_EXATA=/dados/dist_exata.parquet
+RADAR_DIST_TERRITORIAL=/dados/dist_territorial.parquet
+RADAR_DIST_EQUIDADE=/dados/dist_equidade.parquet
+RADAR_DIST_CAPITAL=/dados/dist_capital.parquet
+PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LANG=C.UTF-8
+GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+PYTHON_VERSION=3.12.14
+PYTHON_SHA256=5c8462af5790baf43a321a1559dbe0db06d1be4300fb85fb53c40060668e548a
+

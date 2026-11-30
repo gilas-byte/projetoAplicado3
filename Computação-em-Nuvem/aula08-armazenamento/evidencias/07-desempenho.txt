@@ -1,0 +1,67 @@
+Desafio 7: tamanho e desempenho, 29/11/2026 16:24
+Gravacao com dd (conv=fsync: inclui a ida ao disco). Uma execucao por tamanho, SSD NVMe local.
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 sh -c 'dd if=/dev/zero of=/dados/teste-10mb.bin bs=1M count=10 && ls -lh /dados/teste-10mb.bin'
+10+0 records in
+10+0 records out
+10485760 bytes (10 MB, 10 MiB) copied, 0.0029933 s, 3.5 GB/s
+-rw-r--r-- 1 root root 10M Nov 29 19:24 /dados/teste-10mb.bin
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 dd if=/dev/zero of=/dados/teste-10mb.bin bs=1M count=10 conv=fsync
+10+0 records in
+10+0 records out
+10485760 bytes (10 MB, 10 MiB) copied, 0.0163816 s, 640 MB/s
+
+$ docker run --rm ubuntu:22.04 dd if=/dev/zero of=/tmp/teste-10mb.bin bs=1M count=10 conv=fsync
+10+0 records in
+10+0 records out
+10485760 bytes (10 MB, 10 MiB) copied, 0.0163275 s, 642 MB/s
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 dd if=/dev/zero of=/dados/teste-100mb.bin bs=1M count=100 conv=fsync
+100+0 records in
+100+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 0.148535 s, 706 MB/s
+
+$ docker run --rm ubuntu:22.04 dd if=/dev/zero of=/tmp/teste-100mb.bin bs=1M count=100 conv=fsync
+100+0 records in
+100+0 records out
+104857600 bytes (105 MB, 100 MiB) copied, 0.146294 s, 717 MB/s
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 dd if=/dev/zero of=/dados/teste-500mb.bin bs=1M count=500 conv=fsync
+500+0 records in
+500+0 records out
+524288000 bytes (524 MB, 500 MiB) copied, 0.742868 s, 706 MB/s
+
+$ docker run --rm ubuntu:22.04 dd if=/dev/zero of=/tmp/teste-500mb.bin bs=1M count=500 conv=fsync
+500+0 records in
+500+0 records out
+524288000 bytes (524 MB, 500 MiB) copied, 0.749255 s, 700 MB/s
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 du -sh /dados
+611M	/dados
+
+# copia do volume para fora (como um backup), 500 MB
+
+$ docker run --rm -v radar-dados:/dados:ro -v ./lab/backup-radar:/backup ubuntu:22.04 bash -c 'time cp /dados/teste-500mb.bin /backup/ && sync'
+
+real	0m0.142s
+user	0m0.004s
+sys	0m0.138s
+
+# compressao: zeros comprimem quase tudo; os artefatos reais (parquet) quase nada
+
+$ docker run --rm -v radar-dados:/dados:ro ubuntu:22.04 bash -c 'time gzip -c /dados/teste-100mb.bin | wc -c'
+101807
+
+real	0m0.496s
+user	0m0.487s
+sys	0m0.010s
+
+$ docker run --rm -v radar-artefatos:/dados:ro ubuntu:22.04 sh -c 'du -cb /dados/*.parquet | tail -1; tar czf - -C /dados . | wc -c'
+8614643	total
+8341566
+
+# limpeza dos arquivos de teste
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 sh -c 'rm -f /dados/teste-*mb.bin && du -sh /dados'
+36K	/dados

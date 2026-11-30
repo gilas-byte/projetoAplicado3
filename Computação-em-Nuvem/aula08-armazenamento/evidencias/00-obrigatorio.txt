@@ -1,0 +1,41 @@
+Preparacao e desafio obrigatorio, 29/11/2026 16:18
+
+$ docker --version
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+
+$ docker run --rm hello-world
+Hello from Docker!
+
+$ docker volume create radar-dados
+radar-dados
+
+$ docker volume ls --filter name=radar-dados
+DRIVER    VOLUME NAME
+local     radar-dados
+
+# 2.3 sem -it (o terminal usado nao e interativo): os mesmos comandos via sh -c
+
+$ docker run --name radar-storage -v radar-dados:/dados ubuntu:22.04 sh -c 'echo "Radar ENEM - Aula 8" > /dados/versao.txt && cat /dados/versao.txt'
+Radar ENEM - Aula 8
+
+$ docker rm radar-storage
+radar-storage
+
+$ docker ps -a --filter name=radar-storage
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 cat /dados/versao.txt
+Radar ENEM - Aula 8
+
+$ docker volume inspect radar-dados
+[
+    {
+        "CreatedAt": "2026-11-29T16:18:31-03:00",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/radar-dados/_data",
+        "Name": "radar-dados",
+        "Options": null,
+        "Scope": "local"
+    }
+]

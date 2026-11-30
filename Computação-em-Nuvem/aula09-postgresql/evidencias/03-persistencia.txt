@@ -1,0 +1,87 @@
+# Passo 8: remover o contêiner, manter o volume e consultar de novo
+# Nota (29/11/2026): senhas de laboratório substituídas por *** depois da execução.
+
+$ docker inspect radar-enem-pg --format "Contêiner antes: id={{slice .Id 0 12}} criado={{.Created}}"
+Contêiner antes: id=8e9ccc60aad1 criado=2026-11-29T21:47:08.66780342Z
+
+$ docker exec radar-enem-pg psql -U radar -d radar -c "SELECT last_value AS ultimo_id_gerado FROM questoes_id_seq;"
+ ultimo_id_gerado 
+------------------
+                3
+(1 row)
+
+
+$ docker rm -f radar-enem-pg
+radar-enem-pg
+
+$ docker ps -a --filter 'name=^radar-enem-pg$' --format "{{.Names}}"
+(nenhum contêiner com esse nome)
+
+$ docker volume ls --filter 'name=^radar-enem-pg$'
+DRIVER    VOLUME NAME
+local     radar-enem-pg
+
+$ docker run -d --name radar-enem-pg -e POSTGRES_USER=radar -e POSTGRES_PASSWORD=*** -e POSTGRES_DB=radar -p 127.0.0.1:5433:5432 -v radar-enem-pg:/var/lib/postgresql/data postgres:16
+<id do contêiner>
+
+$ docker inspect radar-enem-pg --format "Contêiner depois: id={{slice .Id 0 12}} criado={{.Created}}"
+Contêiner depois: id=08b5552db224 criado=2026-11-29T21:47:10.763025547Z
+
+$ docker logs radar-enem-pg 2>&1 | grep -E "Skipping|interrupted|not properly|redo done|ready to accept"
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+LOG:  database system was interrupted; last known up at 2026-11-29 21:47:09 UTC
+LOG:  database system was not properly shut down; automatic recovery in progress
+LOG:  redo done at 0/1952130 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+LOG:  database system is ready to accept connections
+
+$ docker exec radar-enem-pg psql -U radar -d radar -c "SELECT q.id, p.ano, q.assunto FROM questoes AS q JOIN provas AS p ON p.id = q.prova_id;"
+ id | ano  |  assunto   
+----+------+------------
+  1 | 2025 | Ecologia
+  2 | 2025 | Matemática
+  3 | 2024 | Ecologia
+(3 rows)
+
+
+$ docker exec radar-enem-pg psql -U radar -d radar -c "SELECT last_value AS ultimo_id_gerado FROM questoes_id_seq;"
+ ultimo_id_gerado 
+------------------
+               33
+(1 row)
+
+
+# Complemento: o mesmo ciclo com parada limpa (docker stop antes do rm)
+# docker rm -f manda SIGKILL; docker stop manda SIGTERM e espera o PostgreSQL encerrar.
+
+$ docker stop radar-enem-pg
+radar-enem-pg
+
+$ docker logs radar-enem-pg 2>&1 | grep -E "shutdown request|system is shut down"
+LOG:  received fast shutdown request
+LOG:  database system is shut down
+
+$ docker rm radar-enem-pg
+radar-enem-pg
+
+$ docker run -d --name radar-enem-pg -e POSTGRES_USER=radar -e POSTGRES_PASSWORD=*** -e POSTGRES_DB=radar -p 127.0.0.1:5433:5432 -v radar-enem-pg:/var/lib/postgresql/data postgres:16
+<id do contêiner>
+
+$ docker logs radar-enem-pg 2>&1 | grep -E "Skipping|interrupted|not properly|redo done|ready to accept"
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+LOG:  database system is ready to accept connections
+
+$ docker exec radar-enem-pg psql -U radar -d radar -c "SELECT q.id, p.ano, q.assunto FROM questoes AS q JOIN provas AS p ON p.id = q.prova_id;"
+ id | ano  |  assunto   
+----+------+------------
+  1 | 2025 | Ecologia
+  2 | 2025 | Matemática
+  3 | 2024 | Ecologia
+(3 rows)
+
+
+$ docker exec radar-enem-pg psql -U radar -d radar -c "SELECT last_value AS ultimo_id_gerado FROM questoes_id_seq;"
+ ultimo_id_gerado 
+------------------
+               33
+(1 row)
+

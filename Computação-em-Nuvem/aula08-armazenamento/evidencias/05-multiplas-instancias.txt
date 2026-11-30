@@ -1,0 +1,56 @@
+Desafio 5: multiplas instancias, 29/11/2026 16:21
+
+$ docker run -d --name radar-a -v radar-dados:/dados ubuntu:22.04 sleep 300
+f973e2f158d85ddeb00d23884592a0dbd71263cbe6a057e0376441c838f0f8f3
+
+$ docker run -d --name radar-b -v radar-dados:/dados ubuntu:22.04 sleep 300
+0469f1dd7fbfa19cccf1dd66391e258b652071e277e93b636f09f3ae14b7919a
+
+$ docker exec radar-a sh -c 'echo "dado-da-instancia-A" > /dados/instancia.txt'
+
+$ docker exec radar-b cat /dados/instancia.txt
+dado-da-instancia-A
+
+## Escrita simultanea: A e B somam 1 a um contador, 500 vezes cada (esperado: 1000)
+
+$ docker exec radar-a sh -c 'echo 0 > /dados/contador.txt'
+
+$ docker exec radar-a sh -c 'for i in $(seq 500); do n=$(cat /dados/contador.txt); echo $((n+1)) > /dados/contador.txt; done' '&' docker exec radar-b sh -c 'for i in $(seq 500); do n=$(cat /dados/contador.txt); echo $((n+1)) > /dados/contador.txt; done'
+
+$ docker exec radar-a cat /dados/contador.txt
+21
+
+## O mesmo teste com trava de arquivo (flock)
+
+$ docker exec radar-a sh -c 'echo 0 > /dados/contador.txt'
+
+$ docker exec radar-a sh -c 'for i in $(seq 500); do flock /dados/contador.lock sh -c '\''n=$(cat /dados/contador.txt); echo $((n+1)) > /dados/contador.txt'\''; done' '&' docker exec radar-b sh -c 'for i in $(seq 500); do flock /dados/contador.lock sh -c '\''n=$(cat /dados/contador.txt); echo $((n+1)) > /dados/contador.txt'\''; done'
+
+$ docker exec radar-a cat /dados/contador.txt
+1000
+
+$ docker rm -f radar-a radar-b
+radar-a
+radar-b
+
+## Radar ENEM: duas instancias do app lendo o mesmo volume de artefatos (somente leitura)
+
+$ docker run -d --name radar-app-5001 -p 127.0.0.1:5001:8501 --env-file ./Computação-em-Nuvem/aula07-producao/radar.env -v radar-artefatos:/dados:ro --memory 1536m --read-only --tmpfs /tmp radar-enem-app:v3
+9a3f763aa575513fe1de560e0609a9c99897f3c8986efc2aaa1507ad1ab634c8
+
+$ docker run -d --name radar-app-5002 -p 127.0.0.1:5002:8501 --env-file ./Computação-em-Nuvem/aula07-producao/radar.env -v radar-artefatos:/dados:ro --memory 1536m --read-only --tmpfs /tmp radar-enem-app:v3
+16f1f57c5adbd69d602b55dc148cd72e5241140ae6ca97350e3e51f3b9e70f95
+
+$ abrir Inicio e Recorte territorial nas duas instancias
+porta 5001 /: alertas nenhum
+porta 5001 /Recorte_territorial: alertas nenhum
+porta 5002 /: alertas nenhum
+porta 5002 /Recorte_territorial: alertas nenhum
+
+$ docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' radar-app-5001 radar-app-5002
+radar-app-5001 1.134GiB / 1.5GiB 0.36%
+radar-app-5002 1.163GiB / 1.5GiB 0.31%
+
+$ docker rm -f radar-app-5001 radar-app-5002
+radar-app-5001
+radar-app-5002

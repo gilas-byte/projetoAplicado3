@@ -1,0 +1,21 @@
+Limpeza (governanca), 29/11/2026 16:24
+
+$ docker rm -f radar-s3
+radar-s3
+
+$ docker run --rm -v ./lab/backup-radar:/b ubuntu:22.04 rm -rf '/b/*'
+
+$ docker volume rm radar-dados radar-artefatos
+radar-dados
+radar-artefatos
+
+$ docker volume ls --filter name=radar-
+DRIVER    VOLUME NAME
+local     radar-db-dados
+
+$ docker ps -a --filter name=radar- --format '{{.Names}} {{.Status}}'
+radar-proxy Exited (0) 3 weeks ago
+radar-backend Exited (0) 3 weeks ago
+radar-db Exited (0) 3 weeks ago
+
+# radar-db-dados e os containers radar-proxy, radar-backend e radar-db sao de outra atividade, anteriores a esta aula, e nao foram alterados.

@@ -1,0 +1,13 @@
+# Lista de permissao: tudo fica fora da imagem, menos o que o app usa para rodar.
+# Assim data/ (artefatos e microdados) nunca e copiado por engano (privacidade.md, R1).
+*
+!requirements.txt
+!.streamlit/config.toml
+!app
+!scripts
+**/__pycache__
+**/*.pyc
+**/*.parquet
+**/*.csv
+**/*.zip
+**/.env

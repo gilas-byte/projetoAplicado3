@@ -1,0 +1,14 @@
+Desafio 4: compartilhamento entre containers, 29/11/2026 16:21
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 sh -c 'echo "gerado-pelo-produtor" > /dados/compartilhado.txt'
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 cat /dados/compartilhado.txt
+gerado-pelo-produtor
+
+## Radar ENEM: o pipeline (produtor) grava os artefatos; o app (consumidor) so le, com :ro
+
+$ docker run --rm -v radar-artefatos:/dados:ro --user 1000 --entrypoint sh radar-enem-app:v3 -c 'ls /dados | head -3; touch /dados/teste'
+_auditoria_limites.json
+_manifesto_analytics.json
+_manifesto_territorial.json
+touch: cannot touch '/dados/teste': Read-only file system

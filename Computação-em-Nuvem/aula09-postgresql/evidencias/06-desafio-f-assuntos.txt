@@ -1,0 +1,63 @@
+# Desafio F: tabela assuntos ligada a questoes
+
+$ docker exec -i radar-enem-pg psql -U radar -d radar -a < sql/05-desafio-f-assuntos.sql
+-- Desafio F: tabela assuntos, ligada a questoes por chave estrangeira.
+-- A coluna de texto questoes.assunto é mantida para não quebrar as consultas
+-- do roteiro; numa migração real ela seria removida depois que tudo usasse assunto_id.
+BEGIN;
+BEGIN
+CREATE TABLE assuntos (
+  id SERIAL PRIMARY KEY,
+  nome TEXT NOT NULL UNIQUE,
+  area TEXT NOT NULL
+);
+CREATE TABLE
+INSERT INTO assuntos (nome, area) VALUES
+  ('Ecologia', 'Ciências da Natureza'),
+  ('Matemática', 'Matemática');
+INSERT 0 2
+ALTER TABLE questoes ADD COLUMN assunto_id INTEGER REFERENCES assuntos(id);
+ALTER TABLE
+UPDATE questoes AS q
+SET assunto_id = a.id
+FROM assuntos AS a
+WHERE a.nome = q.assunto;
+UPDATE 3
+ALTER TABLE questoes ALTER COLUMN assunto_id SET NOT NULL;
+ALTER TABLE
+COMMIT;
+COMMIT
+\d questoes
+                               Table "public.questoes"
+   Column    |  Type   | Collation | Nullable |               Default                
+-------------+---------+-----------+----------+--------------------------------------
+ id          | integer |           | not null | nextval('questoes_id_seq'::regclass)
+ prova_id    | integer |           | not null | 
+ assunto     | text    |           | not null | 
+ enunciado   | text    |           | not null | 
+ dificuldade | text    |           |          | 
+ assunto_id  | integer |           | not null | 
+Indexes:
+    "questoes_pkey" PRIMARY KEY, btree (id)
+Check constraints:
+    "questoes_dificuldade_check" CHECK (dificuldade = ANY (ARRAY['baixa'::text, 'média'::text, 'alta'::text]))
+Foreign-key constraints:
+    "questoes_assunto_id_fkey" FOREIGN KEY (assunto_id) REFERENCES assuntos(id)
+    "questoes_prova_id_fkey" FOREIGN KEY (prova_id) REFERENCES provas(id)
+
+-- Questões por assunto e área, agora por chave e não por texto
+SELECT a.area, a.nome AS assunto, count(q.id) AS questoes
+FROM assuntos AS a
+LEFT JOIN questoes AS q ON q.assunto_id = a.id
+GROUP BY a.area, a.nome
+ORDER BY a.area, a.nome;
+         area         |  assunto   | questoes 
+----------------------+------------+----------
+ Ciências da Natureza | Ecologia   |        2
+ Matemática           | Matemática |        1
+(2 rows)
+
+-- O mesmo assunto não pode ser cadastrado duas vezes (UNIQUE)
+INSERT INTO assuntos (nome, area) VALUES ('Ecologia', 'Ciências da Natureza');
+ERROR:  duplicate key value violates unique constraint "assuntos_nome_key"
+DETAIL:  Key (nome)=(Ecologia) already exists.

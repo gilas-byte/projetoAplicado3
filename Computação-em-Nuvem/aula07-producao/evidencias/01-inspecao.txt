@@ -1,0 +1,29 @@
+Etapa 1, 29/11/2026 16:02
+
+$ docker --version
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+
+$ docker ps -a --filter name=radar-enem
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+$ docker images radar-enem-app
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+radar-enem-app:latest   943b5faf4497        705MB             0B        
+radar-enem-app:v2       943b5faf4497        705MB             0B        
+
+$ ls
+app
+Computação-em-Nuvem
+Contrato do motor estatístico v1.pdf
+data
+Dockerfile
+docs
+media
+Plano_de_Trabalho_AV1_RadarENEM-Equipe_A.pdf
+README.md
+requirements-benchmark.txt
+requirements.txt
+ruff.toml
+scripts
+tests

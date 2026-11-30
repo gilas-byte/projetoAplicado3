@@ -1,0 +1,12 @@
+Cenario A: preco/h=0.20 horas/dia=24 dias=30
+Preço por hora: R$ Horas de uso por dia: Dias de uso no mês: Custo mensal: R$ 144.00
+
+
+Cenario B: preco/h=0.20 horas/dia=8 dias=30
+Preço por hora: R$ Horas de uso por dia: Dias de uso no mês: Custo mensal: R$ 48.00
+
+
+Cenario C: preco/h=0.40 horas/dia=24 dias=30
+Preço por hora: R$ Horas de uso por dia: Dias de uso no mês: Custo mensal: R$ 288.00
+
+

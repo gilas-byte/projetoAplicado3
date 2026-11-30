@@ -1,0 +1,41 @@
+# Item 2: portas declaradas e portas realmente abertas
+
+$ grep -n EXPOSE Dockerfile
+30:EXPOSE 8501
+[saída 0]
+
+$ grep -nA2 "^\[\[ports\]\]" .replit
+23:[[ports]]
+24-localPort = 8501
+25-externalPort = 80
+[saída 0]
+
+$ grep -nE "server.port|server.address" .replit
+13:run = ["sh", "-c", "pip install -q -r requirements.txt && streamlit run app/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true"]
+19:run = ["sh", "-c", "streamlit run app/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true --server.fileWatcherType none"]
+[saída 0]
+
+## Sockets em escuta dentro do contêiner (porta em hexadecimal; 2135 = 8501)
+
+$ docker exec radar-enem-auditoria cat /proc/net/tcp /proc/net/tcp6 | awk '$4 == "0A" {print $2}'
+00000000:2135
+
+$ docker port radar-enem-auditoria
+8501/tcp -> 127.0.0.1:8084
+[saída 0]
+
+## Usuário do processo e opções do Streamlit que reduzem exposição
+
+$ docker exec radar-enem-auditoria id
+uid=1000(radar) gid=1000(radar) groups=1000(radar)
+[saída 0]
+
+$ grep -nE "^(gatherUsageStats|showErrorDetails|toolbarMode|enableXsrfProtection|enableCORS|maxUploadSize|enableStaticServing)" .streamlit/config.toml
+5:gatherUsageStats = false
+12:showErrorDetails = "type"
+13:toolbarMode = "viewer"
+20:enableXsrfProtection = true
+21:enableCORS = true
+23:maxUploadSize = 1
+26:enableStaticServing = true
+[saída 0]

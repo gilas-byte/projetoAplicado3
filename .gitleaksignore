@@ -1,0 +1,7 @@
+# Falsos positivos do gitleaks, conferidos um a um (Aula 13 de Computação em Nuvem).
+# Formato: commit:arquivo:regra:linha. Cada entrada precisa de um motivo.
+
+# GPG_KEY da imagem oficial python:3.12-slim, copiada pelo "docker inspect" na evidência da
+# Aula 7. É a impressão digital da chave PGP PÚBLICA que verifica o download do Python, e
+# não um segredo.
+8ea20c44f721b7d2f91fa305aa6ee127c0018971:Computação-em-Nuvem/aula07-producao/evidencias/02-03-configuracao-observabilidade.txt:generic-api-key:44

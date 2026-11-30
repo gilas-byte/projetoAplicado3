@@ -1,0 +1,52 @@
+# Transcrição do servidor.txt gravado por coletar.sh no GitHub Codespaces "zany engine"
+# (branch atividades-computacao-em-nuvem). Lido por SSH em 29/11/2026, antes de o
+# codespace ser apagado. As linhas de saída do apt-get update foram omitidas.
+
+Coleta de 29/11/2026 18:49
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       2.1Gi       238Mi        66Mi       5.8Gi       5.7Gi
+Swap:             0B          0B          0B
+
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   14G   17G  46% /
+
+$ sudo -n apt-get update -y
+
+$ docker --version
+Docker version 29.9.2-2, build a82e528901260c8df6073311379eac65f92db204
+
+$ docker build -q -t radar-enem-app .
+sha256:010084a8c2c33043d773228740ba69db14751084bcd90db88780373d038f03b0
+
+$ docker run -d -p 8080:8501 -v /workspaces/projetoAplicado3/data/analytics:/app/data/analytics:ro --name radar-container radar-enem-app
+4228fe427510bbe350db846ef3fcc8bb30de46f9b333ead6aa18fefa2ef31e63
+
+$ curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8080/_stcore/health
+curl: (56) Recv failure: Connection reset by peer
+ok
+
+$ docker ps
+CONTAINER ID   IMAGE            COMMAND                  CREATED        STATUS                           PORTS                                         NAMES
+4228fe427510   radar-enem-app   "streamlit run app/a…"   1 second ago   Up 1 second (health: starting)   0.0.0.0:8080->8501/tcp, [::]:8080->8501/tcp   radar-container
+
+$ docker stats --no-stream radar-container
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+4228fe427510   radar-container   0.36%     63.91MiB / 7.756GiB   0.80%     2.39kB / 1.54kB   15.1MB / 0B   5

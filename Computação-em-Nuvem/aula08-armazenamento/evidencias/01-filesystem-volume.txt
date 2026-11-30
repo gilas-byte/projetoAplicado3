@@ -1,0 +1,58 @@
+Desafio 1: filesystem x volume, 29/11/2026 16:18
+
+$ docker run --name radar-tmp ubuntu:22.04 sh -c 'echo "temporario" > /tmp/teste.txt && cat /tmp/teste.txt'
+temporario
+
+$ docker diff radar-tmp
+C /tmp
+A /tmp/teste.txt
+
+$ docker rm radar-tmp
+radar-tmp
+
+# outro container da mesma imagem
+
+$ docker run --rm ubuntu:22.04 cat /tmp/teste.txt
+cat: /tmp/teste.txt: No such file or directory
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 sh -c 'echo "persistente" > /dados/teste.txt && cat /dados/teste.txt'
+persistente
+
+$ docker run --rm -v radar-dados:/dados ubuntu:22.04 cat /dados/teste.txt
+persistente
+
+# Radar ENEM: o que o app grava no filesystem do container durante o uso
+
+$ docker run -d --name radar-enem -p 127.0.0.1:5000:8501 --env-file ./Computação-em-Nuvem/aula07-producao/radar.env -v ./data/analytics:/dados:ro --memory 1536m radar-enem-app:v3
+09a741fa88e0270d551f697970b48c059cfca5106da3215117a1af622f474d67
+
+$ python3 -B ./Computação-em-Nuvem/aula07-producao/simular_usuario.py inicio territorial
+inicio: pagina carregada; alertas: nenhum
+territorial: pagina carregada; alertas: nenhum
+
+$ docker diff radar-enem
+A /dados
+
+$ docker rm -f radar-enem
+radar-enem
+
+# Radar ENEM com o filesystem do container somente leitura; so /tmp em memoria (tmpfs)
+
+$ docker run -d --name radar-enem -p 127.0.0.1:5000:8501 --env-file ./Computação-em-Nuvem/aula07-producao/radar.env -v ./data/analytics:/dados:ro --memory 1536m --read-only --tmpfs /tmp radar-enem-app:v3
+6436b4beed934c5eab33cbdec3444a714d406359ea7c80f70b4f59493bc01768
+
+$ curl -s -w ' (HTTP %{http_code})\n' http://localhost:5000/_stcore/health
+ok (HTTP 200)
+
+$ python3 -B ./Computação-em-Nuvem/aula07-producao/simular_usuario.py inicio territorial
+inicio: pagina carregada; alertas: nenhum
+territorial: pagina carregada; alertas: nenhum
+
+$ docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' radar-enem
+radar-enem 1.162GiB / 1.5GiB
+
+$ docker ps --filter name=radar-enem --format '{{.Names}} {{.Status}}'
+radar-enem Up 41 seconds (healthy)
+
+$ docker rm -f radar-enem
+radar-enem

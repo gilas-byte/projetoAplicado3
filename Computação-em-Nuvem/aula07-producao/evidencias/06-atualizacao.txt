@@ -1,0 +1,64 @@
+Etapa 6, 29/11/2026 16:09
+Mudanca v2 -> v3: o rodape mostra a versao do app (variavel RADAR_VERSAO definida no build).
+Testes: 284 de 284 passaram dentro da imagem (2 novos para o rodape); ruff 0.16.9 sem avisos.
+
+$ docker build -q --build-arg RADAR_VERSAO=v3 -t radar-enem-app:v3 .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:5ef76c201f2b2a09c37a98b3473e22da6319986854781e22ac4964a7386e883d
+
+$ docker stop radar-enem
+radar-enem
+
+$ docker rm radar-enem
+radar-enem
+
+$ docker run ... radar-enem-app:v3 (mesma configuracao da etapa 5)
+48e4bcf3e6bf925c9cc7d944d5b4055301d86027fc698a4300682923913ac439
+
+$ curl -s -w  (HTTP %{http_code})\n http://localhost:5000/_stcore/health
+ok (HTTP 200)
+
+$ docker ps --filter name=radar-enem
+CONTAINER ID   IMAGE               COMMAND                  CREATED          STATUS                    PORTS                      NAMES
+48e4bcf3e6bf   radar-enem-app:v3   "streamlit run app/a…"   20 seconds ago   Up 20 seconds (healthy)   127.0.0.1:5000->8501/tcp   radar-enem
+
+$ docker inspect (versao)
+Imagem: radar-enem-app:v3 | Rotulo de versao: v3 | Saude: healthy
+
+$ conferir o rodape no navegador
+Rodape: Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Versão do app: v3.
+
+## Rollback (ensaio): voltar para a v2 sem rebuild
+
+$ docker rm -f radar-enem
+radar-enem
+
+$ docker run ... radar-enem-app:v2
+0ee08b0b8ee6c9c42a2052694c1d34de436dcdffa7d25d527fefe71c19834c89
+
+$ curl -s -w  (HTTP %{http_code})\n http://localhost:5000/_stcore/health
+ok (HTTP 200)
+
+$ conferir o rodape no navegador
+Rodape: Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM.
+
+## Volta para a v3
+
+$ docker rm -f radar-enem
+radar-enem
+
+$ docker run ... radar-enem-app:v3
+b1a9b0e1f6f8c13840856cdac16002d5acb527ad8db7bf37876944edc0b7e70f
+
+$ curl -s -w  (HTTP %{http_code})\n http://localhost:5000/_stcore/health
+ok (HTTP 200)
+
+$ docker images radar-enem-app
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+radar-enem-app:latest   943b5faf4497        705MB             0B        
+radar-enem-app:v2       943b5faf4497        705MB             0B        
+radar-enem-app:v3       5ef76c201f2b        705MB             0B   U    
