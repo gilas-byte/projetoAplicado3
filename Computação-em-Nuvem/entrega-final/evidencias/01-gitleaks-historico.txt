@@ -1,0 +1,174 @@
+# Evidência: gitleaks em todo o histórico das branches e tags (item 3 e regra eliminatória)
+#
+# Data: 30/11/2026, 15:00 (Brasília). Ferramenta: gitleaks 8.21.2.
+# Repositório: https://github.com/gilas-byte/projetoAplicado3 (clone novo de todas as
+# branches e tags: 37 branches, 6 tags, 209 commits).
+# Regras: as padrão do gitleaks + a regra 'atribuicao-de-senha' (Computação-em-Nuvem/
+# entrega-final/gitleaks-radar.toml), criada porque as regras padrão não reconheceram as
+# senhas de laboratório do PR #41 (issue #43, tarefa A).
+# Comando:
+#   gitleaks git --log-opts="--branches --tags" --config gitleaks-radar.toml --redact -v .
+# Os valores aparecem como REDACTED pelo próprio gitleaks.
+
+Finding:     Secret:      REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.500000
+File:        Computação-em-Nuvem/aula13-blindagem/evidencias/02-barreira-pre-commit.txt
+Line:        37
+Commit:      586846df49f58d8c14a74cb14a1168a953d8520e
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T23:01:33Z
+Fingerprint: 586846df49f58d8c14a74cb14a1168a953d8520e:Computação-em-Nuvem/aula13-blindagem/evidencias/02-barreira-pre-commit.txt:atribuicao-de-senha:37
+
+Finding:     Secret:      REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     3.286629
+File:        Computação-em-Nuvem/aula13-blindagem/evidencias/01-gitleaks-historico.txt
+Line:        16
+Commit:      586846df49f58d8c14a74cb14a1168a953d8520e
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T23:01:33Z
+Fingerprint: 586846df49f58d8c14a74cb14a1168a953d8520e:Computação-em-Nuvem/aula13-blindagem/evidencias/01-gitleaks-historico.txt:atribuicao-de-senha:16
+
+Finding:     PASSWORD=REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.855389
+File:        Computação-em-Nuvem/aula12-seguranca/evidencias/01-credenciais.txt
+Line:        42
+Commit:      40293b3b0aa943422427d99823f5dea7d79120d3
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:44:51Z
+Fingerprint: 40293b3b0aa943422427d99823f5dea7d79120d3:Computação-em-Nuvem/aula12-seguranca/evidencias/01-credenciais.txt:atribuicao-de-senha:42
+
+Finding:     PASSWORD=REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.855389
+File:        Computação-em-Nuvem/aula12-seguranca/evidencias/01-credenciais.txt
+Line:        43
+Commit:      40293b3b0aa943422427d99823f5dea7d79120d3
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:44:51Z
+Fingerprint: 40293b3b0aa943422427d99823f5dea7d79120d3:Computação-em-Nuvem/aula12-seguranca/evidencias/01-credenciais.txt:atribuicao-de-senha:43
+
+Finding:     PASSWORD=REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.855389
+File:        Computação-em-Nuvem/aula12-seguranca/evidencias/01-credenciais.txt
+Line:        44
+Commit:      40293b3b0aa943422427d99823f5dea7d79120d3
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:44:51Z
+Fingerprint: 40293b3b0aa943422427d99823f5dea7d79120d3:Computação-em-Nuvem/aula12-seguranca/evidencias/01-credenciais.txt:atribuicao-de-senha:44
+
+Finding:     PASSWORD=REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.855389
+File:        Computação-em-Nuvem/aula12-seguranca/evidencias/01-credenciais.txt
+Line:        45
+Commit:      40293b3b0aa943422427d99823f5dea7d79120d3
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:44:51Z
+Fingerprint: 40293b3b0aa943422427d99823f5dea7d79120d3:Computação-em-Nuvem/aula12-seguranca/evidencias/01-credenciais.txt:atribuicao-de-senha:45
+
+Finding:     PASSWORD=REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.855389
+File:        Computação-em-Nuvem/aula09-postgresql/coletar.sh
+Line:        203
+Commit:      5e2355bc11c84269f4797d62f9688d869b33c975
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:09:46Z
+Fingerprint: 5e2355bc11c84269f4797d62f9688d869b33c975:Computação-em-Nuvem/aula09-postgresql/coletar.sh:atribuicao-de-senha:203
+
+Finding:     PASSWORD=REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.855389
+File:        Computação-em-Nuvem/aula09-postgresql/coletar.sh
+Line:        207
+Commit:      5e2355bc11c84269f4797d62f9688d869b33c975
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:09:46Z
+Fingerprint: 5e2355bc11c84269f4797d62f9688d869b33c975:Computação-em-Nuvem/aula09-postgresql/coletar.sh:atribuicao-de-senha:207
+
+Finding:     PASSWORD :'REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     3.392747
+File:        Computação-em-Nuvem/aula09-postgresql/sql/06-desafio-g-papel-leitura.sql
+Line:        4
+Commit:      5e2355bc11c84269f4797d62f9688d869b33c975
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:09:46Z
+Fingerprint: 5e2355bc11c84269f4797d62f9688d869b33c975:Computação-em-Nuvem/aula09-postgresql/sql/06-desafio-g-papel-leitura.sql:atribuicao-de-senha:4
+
+Finding:     PASSWORD=REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.855389
+File:        Computação-em-Nuvem/aula09-postgresql/evidencias/07-desafio-g-seguranca.txt
+Line:        43
+Commit:      5e2355bc11c84269f4797d62f9688d869b33c975
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:09:46Z
+Fingerprint: 5e2355bc11c84269f4797d62f9688d869b33c975:Computação-em-Nuvem/aula09-postgresql/evidencias/07-desafio-g-seguranca.txt:atribuicao-de-senha:43
+
+Finding:     PASSWORD=REDACTED
+Secret:      REDACTED
+RuleID:      atribuicao-de-senha
+Entropy:     2.855389
+File:        Computação-em-Nuvem/aula09-postgresql/evidencias/07-desafio-g-seguranca.txt
+Line:        53
+Commit:      5e2355bc11c84269f4797d62f9688d869b33c975
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T22:09:46Z
+Fingerprint: 5e2355bc11c84269f4797d62f9688d869b33c975:Computação-em-Nuvem/aula09-postgresql/evidencias/07-desafio-g-seguranca.txt:atribuicao-de-senha:53
+
+Finding:     GPG_KEY=REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.636280
+File:        Computação-em-Nuvem/aula07-producao/evidencias/02-03-configuracao-observabilidade.txt
+Line:        44
+Commit:      8ea20c44f721b7d2f91fa305aa6ee127c0018971
+Author:      Vinicius_joacir
+Email:       viniciusjoaciranjos@gmail.com
+Date:        2026-11-29T19:14:12Z
+Fingerprint: 8ea20c44f721b7d2f91fa305aa6ee127c0018971:Computação-em-Nuvem/aula07-producao/evidencias/02-03-configuracao-observabilidade.txt:generic-api-key:44
+
+INF 150 commits scanned.
+INF scan completed in 1.27s
+WRN leaks found: 12
+
+# ---------------------------------------------------------------------------------------
+# Classificação dos 12 achados (revisão manual, 30/11/2026). Nenhum é credencial real.
+#
+# | Achados | Arquivo | O que é | Classificação |
+# | 2 | aula09-postgresql/coletar.sh (203, 207) | PGPASSWORD=senha_errada: senha propositalmente ERRADA, usada para provar que o banco recusa login de fora | Falso positivo |
+# | 2 | aula09-postgresql/evidencias/07-desafio-g-seguranca.txt (43, 53) | Saída dos mesmos dois comandos (senha errada) | Falso positivo |
+# | 1 | aula09-postgresql/sql/06-desafio-g-papel-leitura.sql (4) | PASSWORD :'senha_leitura': variável do psql preenchida em tempo de execução, sem valor no arquivo | Falso positivo |
+# | 4 | aula12-seguranca/evidencias/01-credenciais.txt (42 a 45) | Saída da auditoria da Aula 12, que lista as ocorrências de senha_errada acima | Falso positivo |
+# | 1 | aula07-producao/evidencias/02-03-configuracao-observabilidade.txt (44) | GPG_KEY da imagem oficial python:3.12: impressão digital PÚBLICA da chave de assinatura do Python | Falso positivo (já justificado na Aula 13) |
+# | 1 | aula13-blindagem/evidencias/01-gitleaks-historico.txt (16) | Relatório antigo do gitleaks que cita a mesma GPG_KEY pública | Falso positivo |
+# | 1 | aula13-blindagem/evidencias/02-barreira-pre-commit.txt (37) | Saída do teste do pre-commit com AKIAIOSFODNN7EXAMPLE, a chave de EXEMPLO publicada na documentação da AWS | Falso positivo |
+#
+# As três senhas de laboratório do PR #41 (Aulas 9, 11 e 12) não aparecem em nenhuma branch
+# nem tag: ver 02-varredura-senhas-laboratorio.txt.
