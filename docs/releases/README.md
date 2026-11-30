@@ -30,14 +30,19 @@ capítulo autoral.
   pico cerca de 838 MiB (41%).
 - Revisão de QA do ADR-001 pendente (concluída em 24/11/2026, DL-10).
 - Teste de usabilidade com o público-alvo em andamento (`docs/qa/teste-usabilidade.md`).
+  Situação superada: o teste não foi realizado (ver os riscos da v1.0).
 
 **Como voltar** (rollback): republicar o commit da tag anterior, conforme
 `docs/deploy/replit.md`.
 
 ## v1.0 (AV6, entrega final)
 
-- **Tag:** `v1.0`, a criar na `main` depois do merge do PR do pente fino (DL-10) e da
-  republicação no Replit.
+- **Tag:** `v1.0`, criada em 24/11/2026 no commit `48a32cd` (merge do PR #39, pente fino,
+  DL-10). Ela marca a versão do produto descrita no relatório da AV6 (PR #40).
+- **Publicação:** a republicação de 24/11/2026 foi a do PR #38, anterior ao pente fino. A
+  produção passou a rodar o pente fino na republicação feita a partir da `main` depois da
+  medição de linha de base pelo navegador (PR #45, `docs/deploy/medicoes/`), registrada em
+  `docs/deploy/replit.md`.
 - **Link público:** o mesmo da beta, registrado no README.
 - **Artefatos publicados:** os mesmos cinco da beta, conferidos por
   `scripts/auditar_artefatos.py` antes de cada publicação.
@@ -58,4 +63,41 @@ capítulo autoral.
 - O Streamlit não permite configurar CSP nem X-Frame-Options.
 
 **Como voltar** (rollback): republicar o commit da tag `v1.0-beta`, conforme
+`docs/deploy/replit.md`.
+
+## v1.0.1 (correções depois da AV6)
+
+- **Tag:** `v1.0.1`, a criar na `main` depois do merge do PR destas correções.
+- **Link público:** o mesmo da v1.0. Os artefatos não mudam (mesmos cinco arquivos e hashes).
+- **Origem:** auditoria externa do repositório feita depois da entrega da AV6 (issue #43,
+  tarefa C). Nenhuma mudança de arquitetura.
+
+**Correções**
+- Monitor externo (`scripts/checar_saude.py`): o código de saída passa a considerar a
+  página inicial, e não só o endpoint de saúde; uma sondagem de privacidade sem resposta
+  HTTP passa a ser "inconclusiva" e falha, em vez de valer como "nada exposto". Testes novos
+  com a rede simulada (`tests/test_checar_saude.py`).
+- Página inicial: média, mediana, desvio-padrão e Z-Score de cada área na visão técnica,
+  como nos módulos (RF02). As medidas não dependem da nota digitada e ficam em cache por
+  processo.
+- Página inicial: a nota digitada passa pelas mesmas regras dos módulos (de 0 a 1000, uma
+  casa decimal nas objetivas, redação múltipla de 20), com a função compartilhada
+  `validar_nota` em `scripts/estatistica.py`.
+- Percentil: a frase da visão simples, o eixo e a série do gráfico dizem que quem tirou a
+  mesma nota conta pela metade (posto médio, DL-01). O destaque da página inicial usa
+  vírgula decimal ("acima de 81,4%"), como o resto do app.
+- Auditoria de artefatos (`scripts/auditar_artefatos.py`): rejeita arquivo sem linhas,
+  valores nulos e notas não finitas; no modo `--estrito`, falha também quando falta o hash
+  de referência de um artefato; um arquivo corrompido vira falha no relatório, sem
+  interromper a auditoria.
+- Busca do percentil (`scripts/estatistica.py`): `bisect_left` direto na distribuição
+  (`key=`), sem montar a lista das notas a cada consulta. A consulta passa a ser O(log k)
+  de fato.
+
+**Riscos conhecidos**
+- Os mesmos da v1.0.
+- O monitor fica mais rigoroso: uma instabilidade de rede na sondagem de privacidade agora
+  gera falha (e e-mail do GitHub) em vez de passar em silêncio.
+
+**Como voltar** (rollback): republicar o commit da tag `v1.0`, conforme
 `docs/deploy/replit.md`.

@@ -52,14 +52,23 @@ class TestAuditoria(unittest.TestCase):
         gravar(con, pasta, "dist_capital.parquet", CDF_COLS, linhas_cdf({"BR": capital_br, "NV-A": metade}, "capital"))
         con.close()
 
-    def rodar(self, pasta: Path) -> tuple[int, str]:
+    def rodar(self, pasta: Path, *opcoes: str, referencia: str = "sem_referencia.sha256") -> tuple[int, str]:
         saida = io.StringIO()
         with mock.patch.object(aud, "ANALYTICS", pasta), \
                 mock.patch.object(aud, "MANIFESTO", pasta / "_manifesto_publicacao.json"), \
-                mock.patch.object(aud, "REFERENCIA", pasta / "sem_referencia.sha256"), \
-                mock.patch.object(sys, "argv", ["auditar_artefatos.py"]), redirect_stdout(saida):
+                mock.patch.object(aud, "REFERENCIA", pasta / referencia), \
+                mock.patch.object(sys, "argv", ["auditar_artefatos.py", *opcoes]), redirect_stdout(saida):
             codigo = aud.main()
         return codigo, saida.getvalue()
+
+    def gravar_referencia(self, pasta: Path, trocar: str | None = None, omitir: str | None = None) -> None:
+        linhas = []
+        for nome in aud.ARTEFATOS:
+            if nome == omitir:
+                continue
+            valor = "0" * 64 if nome == trocar else aud.sha256(pasta / nome)
+            linhas.append(f"{valor}  {nome}")
+        (pasta / "ref.sha256").write_text("\n".join(linhas) + "\n", encoding="utf-8")
 
     def test_artefatos_validos_passam_e_gravam_manifesto(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -106,6 +115,87 @@ class TestAuditoria(unittest.TestCase):
             codigo, saida = self.rodar(pasta)
             self.assertEqual(codigo, 1)
             self.assertIn("dist_capital.parquet: ausente", saida)
+
+    # ---- v1.0.1: nulos, arquivo vazio, notas não finitas, referência no modo estrito e arquivo corrompido
+
+    def test_n_nulo_bloqueia(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            linhas = list(linhas_cdf({"BR": CONTAGENS, "UF-SC": [(nota, n // 2) for nota, n in CONTAGENS]},
+                                     "territorial"))
+            ano, area, recorte, grupo, nota, _, abaixo, total = linhas[-1]
+            linhas[-1] = (ano, area, recorte, grupo, nota, None, abaixo, total)  # "WHERE n <= 0" não pegava
+            self.montar(pasta, territorial=linhas)
+            codigo, saida = self.rodar(pasta)
+            self.assertEqual(codigo, 1)
+            self.assertIn("dist_territorial.parquet: valores nulos na(s) coluna(s) n", saida)
+
+    def test_arquivo_vazio_bloqueia(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            self.montar(pasta)
+            con = duckdb.connect()
+            con.execute(f"CREATE TABLE vazia ({CDF_COLS})")  # mesmo esquema, nenhuma linha
+            con.execute(f"COPY vazia TO '{(pasta / 'dist_equidade.parquet').as_posix()}' (FORMAT parquet)")
+            con.close()
+            codigo, saida = self.rodar(pasta)
+            self.assertEqual(codigo, 1)
+            self.assertIn("dist_equidade.parquet: arquivo sem nenhuma linha", saida)
+
+    def test_nota_nao_finita_bloqueia(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            linhas = list(linhas_cdf({"BR": CONTAGENS, "UF-SC": [(nota, n // 2) for nota, n in CONTAGENS]},
+                                     "territorial"))
+            ano, area, recorte, grupo, _, n, abaixo, total = linhas[-1]
+            linhas[-1] = (ano, area, recorte, grupo, float("nan"), n, abaixo, total)
+            self.montar(pasta, territorial=linhas)
+            codigo, saida = self.rodar(pasta)
+            self.assertEqual(codigo, 1)
+            self.assertIn("nota nao finita", saida)
+
+    def test_estrito_exige_referencia_de_cada_artefato(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            self.montar(pasta)
+            self.gravar_referencia(pasta, omitir="dist_capital.parquet")
+            codigo, saida = self.rodar(pasta, "--estrito", referencia="ref.sha256")
+            self.assertEqual(codigo, 1)
+            self.assertIn("dist_capital.parquet: sem SHA-256 de referencia", saida)
+            # Sem --estrito, a mesma situação é só aviso e a auditoria passa.
+            codigo, saida = self.rodar(pasta, referencia="ref.sha256")
+            self.assertEqual(codigo, 0, saida)
+            self.assertIn("AVISO dist_capital.parquet: sem SHA-256 de referencia", saida)
+
+    def test_estrito_sem_arquivo_de_referencia_bloqueia(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            self.montar(pasta)
+            codigo, saida = self.rodar(pasta, "--estrito")  # referência inexistente
+            self.assertEqual(codigo, 1)
+            self.assertEqual(saida.count("sem SHA-256 de referencia"), len(aud.ARTEFATOS))
+
+    def test_estrito_com_hash_divergente_bloqueia_e_com_hash_igual_passa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            self.montar(pasta)
+            self.gravar_referencia(pasta)
+            codigo, saida = self.rodar(pasta, "--estrito", referencia="ref.sha256")
+            self.assertEqual(codigo, 0, saida)
+            self.gravar_referencia(pasta, trocar="dist_notas.parquet")
+            codigo, saida = self.rodar(pasta, "--estrito", referencia="ref.sha256")
+            self.assertEqual(codigo, 1)
+            self.assertIn("dist_notas.parquet: SHA-256 diferente da referencia", saida)
+
+    def test_arquivo_corrompido_vira_falha_no_relatorio_sem_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            self.montar(pasta)
+            (pasta / "dist_exata.parquet").write_bytes(b"isto nao e um parquet")
+            codigo, saida = self.rodar(pasta)
+            self.assertEqual(codigo, 1)
+            self.assertIn("dist_exata.parquet: nao abriu como Parquet", saida)
+            self.assertIn("NAO publicar", saida)
 
 
 if __name__ == "__main__":

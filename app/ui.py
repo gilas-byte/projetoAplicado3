@@ -550,8 +550,10 @@ def _valor_do_texto(texto: str) -> tuple[float, str] | None:
 def frase_posicao(texto: str) -> str | None:
     """A posição em linguagem comum, a partir do texto exibido.
 
-    "73,0%" vira "Sua nota foi maior que a de 73,0% dos participantes: cerca de 73 em
-    cada 100." Nas pontas, "acima de 99,9%" vira "Sua nota está no topo do grupo, entre os
+    "73,0%" vira "Sua nota ficou acima de 73,0% dos participantes: cerca de 73 em cada
+    100. Quem tirou a mesma nota conta pela metade." O percentil usa o posto médio (DL-01):
+    os empates entram pela metade, e a frase diz isso para não sugerir uma contagem só de
+    notas estritamente menores, o que pesa sobretudo na redação. Nas pontas, "acima de 99,9%" vira "Sua nota está no topo do grupo, entre os
     0,1% de notas mais altas." Perto de 0 e de 100 o "cerca de N em cada 100" é omitido, porque o
     arredondamento diria "100 em cada 100" ou "0 em cada 100".
     """
@@ -563,10 +565,10 @@ def frase_posicao(texto: str) -> str | None:
         return f"Sua nota está no topo do grupo, entre os {formatar_porcento(100 - valor)} de notas mais altas."
     if prefixo == "abaixo de":
         return f"Sua nota está na base do grupo, entre os {formatar_porcento(valor)} de notas mais baixas."
-    frase = f"Sua nota foi maior que a de {formatar_porcento(valor)} dos participantes"
+    frase = f"Sua nota ficou acima de {formatar_porcento(valor)} dos participantes"
     if 1 <= valor <= 99:
         frase += f": cerca de {round(valor)} em cada 100"
-    return frase + "."
+    return frase + ". Quem tirou a mesma nota conta pela metade."
 
 
 def clarear(cor: str, quanto: float = 0.78) -> str:
@@ -608,7 +610,7 @@ def posicao_simples(itens: list[tuple[str, str, str]]) -> go.Figure | None:
     fig.add_trace(go.Bar(
         x=valores, y=posicoes, orientation="h", width=0.42,
         marker=dict(color=[cor for *_, cor in linhas], line=dict(width=0)),
-        hoverinfo="skip", name="Nota menor que a sua",
+        hoverinfo="skip", name="Nota menor que a sua (empates contam metade)",
     ))
     for i, (rotulo, _, _, texto, _) in enumerate(linhas):
         fig.add_annotation(
@@ -620,7 +622,7 @@ def posicao_simples(itens: list[tuple[str, str, str]]) -> go.Figure | None:
         barmode="overlay", showlegend=False, margin=dict(l=10, r=30, t=30, b=10),
         xaxis=dict(range=[0, 100], tickvals=[0, 25, 50, 75, 100],
                    ticktext=["0%", "25%", "50%", "75%", "100%"],
-                   title="Participantes do grupo com nota menor que a sua"),
+                   title="% do grupo com nota menor que a sua (empates contam metade)"),
         yaxis=dict(autorange="reversed", showticklabels=False, showgrid=False, zeroline=False,
                    range=[len(linhas) - 0.5, -0.9]),
     )

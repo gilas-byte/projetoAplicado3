@@ -27,7 +27,14 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "scripts"))
 
 from colunas import PISO_GRUPO  # noqa: E402
-from estatistica import caixa_protegida, formatar_percentil, histograma, percentil_exato_acumulado  # noqa: E402
+from estatistica import (  # noqa: E402
+    caixa_protegida,
+    formatar_percentil,
+    histograma,
+    percentil_exato_acumulado,
+    resumo,
+    validar_nota,
+)
 from ui import (  # noqa: E402
     congelar,
     ABAS_RESULTADO,
@@ -85,6 +92,24 @@ def carregar_exatas() -> Mapping[tuple[int, str], tuple[tuple[float, int, int], 
     for ano, area, nota, n, abaixo in linhas:
         saida.setdefault((ano, area), []).append((float(nota), int(n), int(abaixo)))
     return congelar(saida)
+
+
+@st.cache_resource(show_spinner=False)
+def medidas_nacionais(ano: int, area: str) -> Mapping:
+    """N, média, variância, desvio-padrão e mediana nacionais de (edição, área).
+
+    Não dependem da nota digitada: calculadas uma vez por processo e compartilhadas entre
+    sessões, como os artefatos. O Z-Score usa a média e o desvio daqui, sem recalcular.
+    """
+    return congelar(resumo(list(carregar_exatas()[(ano, area)])))
+
+
+def formatar_nota(x: float) -> str:
+    return f"{x:.1f}".replace(".", ",")
+
+
+def formatar_z(z: float | None) -> str:
+    return "indefinido" if z is None else f"{z:+.2f}".replace(".", ",")
 
 
 def grafico(faixas_area, nota: float, titulo: str) -> go.Figure:
@@ -188,11 +213,23 @@ def main() -> None:
     if not informadas:
         st.warning("Informe ao menos uma nota.")
         return
+    # Mesmas regras dos módulos: o step do campo só controla os botões + e −, e uma nota
+    # digitada como 753 na redação passaria sem esta checagem (v1.0.1).
+    erros = []
+    for area, nota in informadas.items():
+        try:
+            informadas[area] = round(validar_nota(nota, AREAS[area], redacao=area == "redacao"), 1)
+        except ValueError as erro:
+            erros.append(str(erro))
+    if erros:
+        for erro in erros:
+            st.error(erro)
+        return
 
     with st.container(key="resultado"):
         st.subheader(f"Sua posição no ENEM {ano}")
         simples, tecnica = st.tabs(ABAS_RESULTADO)
-        itens, caixas = [], []
+        itens, caixas, medidas = [], [], []
         with tecnica:
             for area, nota in informadas.items():
                 faixas_area = faixas.get((ano, area))
@@ -202,14 +239,34 @@ def main() -> None:
                 p = percentil_exato_acumulado(exatas[(ano, area)], nota)
                 itens.append((AREAS[area], formatar_percentil(p), COR_PROPRIO))
                 total = sum(n for *_, n in faixas_area)
-                st.metric(AREAS[area], f"{nota:.1f}", f"acima de {p:.1f}% dos participantes", delta_color="off")
+                st.metric(AREAS[area], formatar_nota(nota), f"acima de {formatar_percentil(p)} dos participantes",
+                          delta_color="off")
+                m = medidas_nacionais(ano, area)
+                z = (nota - m["media"]) / m["desvio"] if m["desvio"] > 0 else None
+                medidas.append((AREAS[area], m, z))
                 st.plotly_chart(grafico(faixas_area, nota, f"{AREAS[area]}: distribuição das notas"),
                                 config={"displayModeBar": False})
-                st.caption(f"Comparação com {total:,} participantes elegíveis de {ano}.".replace(",", "."))
+                st.caption(f"Comparação com {total:,} participantes elegíveis de {ano}.".replace(",", ".")
+                           + " Quem tirou a mesma nota conta pela metade.")
                 caixa = caixa_protegida(exatas[(ano, area)])
                 if caixa is not None:
                     st.caption(texto_quartis(caixa))
                     caixas.append((AREAS[area], caixa, nota))
+            if medidas:
+                st.markdown("**Medidas de cada área**")
+                st.dataframe(
+                    {
+                        "Área": [nome for nome, _, _ in medidas],
+                        "Participantes": [f"{m['N']:,}".replace(",", ".") for _, m, _ in medidas],
+                        "Média": [formatar_nota(m["media"]) for _, m, _ in medidas],
+                        "Mediana": [formatar_nota(m["mediana"]) for _, m, _ in medidas],
+                        "Desvio-padrão": [formatar_nota(m["desvio"]) for _, m, _ in medidas],
+                        "Z da sua nota": [formatar_z(z) for *_, z in medidas],
+                    },
+                    hide_index=True,
+                )
+                st.caption("Z: quantos desvios-padrão a sua nota está acima (+) ou abaixo (−) da média "
+                           "nacional da área nesta edição.")
             if caixas:
                 st.markdown("**Sua nota diante dos quartis de cada área**")
                 st.plotly_chart(grafico_caixas(caixas), config={"displayModeBar": False})
@@ -233,6 +290,8 @@ def main() -> None:
 - **Quartis:** o 1º quartil é a menor nota que deixa ao menos 25% dos
   participantes nela ou abaixo; a mediana e o 3º quartil seguem a mesma regra
   com 50% e 75% (DL-01). Os bigodes do gráfico de caixa usam 5% e 95%.
+- **Média, desvio-padrão e Z:** calculados sobre todos os participantes
+  elegíveis da edição e da área. O Z é (sua nota − média) ÷ desvio-padrão.
 - **Privacidade:** o app não carrega registros individuais. O gráfico utiliza
   faixas de pelo menos {PISO_GRUPO} pessoas, enquanto o cálculo exato usa uma
   distribuição acumulada agregada restrita ao backend. As notas digitadas

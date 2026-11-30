@@ -238,11 +238,14 @@ class TestRodape(unittest.TestCase):
 class TestVisaoSimples(unittest.TestCase):
     def test_frase_no_meio_da_distribuicao(self):
         self.assertEqual(ui.frase_posicao("73,0%"),
-                         "Sua nota foi maior que a de 73,0% dos participantes: cerca de 73 em cada 100.")
+                         "Sua nota ficou acima de 73,0% dos participantes: cerca de 73 em cada 100. "
+                         "Quem tirou a mesma nota conta pela metade.")
 
     def test_frase_perto_das_pontas_nao_arredonda_para_100(self):
-        self.assertEqual(ui.frase_posicao("99,6%"), "Sua nota foi maior que a de 99,6% dos participantes.")
-        self.assertEqual(ui.frase_posicao("0,4%"), "Sua nota foi maior que a de 0,4% dos participantes.")
+        self.assertEqual(ui.frase_posicao("99,6%"), "Sua nota ficou acima de 99,6% dos participantes. "
+                                                    "Quem tirou a mesma nota conta pela metade.")
+        self.assertEqual(ui.frase_posicao("0,4%"), "Sua nota ficou acima de 0,4% dos participantes. "
+                                                   "Quem tirou a mesma nota conta pela metade.")
 
     def test_frase_em_limite_usa_so_o_texto_exibido(self):
         self.assertEqual(ui.frase_posicao("acima de 99,9%"),
@@ -263,6 +266,7 @@ class TestVisaoSimples(unittest.TestCase):
                          ["<b>UF</b>  73,0%", "<b>Brasil</b>  acima de 99,9%"])
         self.assertEqual(fig.layout.barmode, "overlay")
         self.assertEqual(fig.layout.xaxis.range, (0, 100))
+        self.assertIn("empates contam metade", fig.layout.xaxis.title.text)
 
 
 
