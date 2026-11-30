@@ -1,7 +1,7 @@
 # Painel do Replit em 30/11/2026
 
 Capturas do painel da conta e da publicação do Radar ENEM, tiradas em 30/11/2026, entre
-14:50 e 15:00 (horário de Brasília), só com leitura: nenhuma configuração foi alterada. A
+14:50 e 15:15 (horário de Brasília), só com leitura: nenhuma configuração foi alterada. A
 publicação estava no build `ae45ab86` (código `c212a7f`, v1.0.1).
 
 Antes de entrar no repositório, três trechos foram cobertos com uma tarja cinza: os
@@ -27,3 +27,5 @@ senha, token, chave ou segredo.
 | `14-app-inicio-visao-tecnica.jpg` | Visão técnica da mesma consulta, com o histograma da distribuição | 13 |
 | `15-app-territorial-resultado.jpg` | Consulta representativa (item 9): Recorte territorial, SC, Matemática 650: SC 76,4%, Sul 77,8%, Brasil 81,4% | 9, 13 |
 | `16-app-territorial-barras.jpg` | Visão simples do territorial com as três barras | 13 |
+| `17-conta-avancado-autenticacao.png` | Configurações da conta, Avançado: SSO SAML, provisionamento de membros e logs de auditoria exigem o plano Enterprise (captura do PO) | 4 |
+| `18-conta-avancado-seguranca-privacidade.png` | Configurações de segurança e de privacidade da conta (auto-proteção de dependências, verificação de segurança obrigatória, publicações privadas), também do plano Enterprise (captura do PO) | 4 |
