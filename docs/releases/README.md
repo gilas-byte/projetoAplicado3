@@ -75,9 +75,12 @@ capítulo autoral.
 
 **Correções**
 - Monitor externo (`scripts/checar_saude.py`): o código de saída passa a considerar a
-  página inicial, e não só o endpoint de saúde; uma sondagem de privacidade sem resposta
-  HTTP passa a ser "inconclusiva" e falha, em vez de valer como "nada exposto". Testes novos
-  com a rede simulada (`tests/test_checar_saude.py`).
+  página inicial, e não só o endpoint de saúde; uma sondagem de privacidade sem resposta, ou
+  com um status que não é recusa definitiva do caminho (5xx, 429, 408...), passa a ser
+  "inconclusiva" e falha, em vez de valer como "nada exposto"; as sondagens usam o mesmo
+  User-Agent da checagem de saúde. O workflow agendado usa tempo-limite de 10 s por
+  requisição, para caber nos 10 minutos do job. Testes novos com a rede simulada
+  (`tests/test_checar_saude.py`).
 - Página inicial: média, mediana, desvio-padrão e Z-Score de cada área na visão técnica,
   como nos módulos (RF02). As medidas não dependem da nota digitada e ficam em cache por
   processo.

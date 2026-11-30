@@ -42,7 +42,7 @@ class Resposta:
 def rede(saude="ok", pagina="ok", sondagem="protegido"):
     """Monta um urlopen falso. Cada parte pode ser "ok", "erro_http", "sem_resposta"
     (saúde e página) ou "protegido", "exposto", "erro_http" (404), "recusado_400", "erro_5xx",
-    "sem_resposta" (sondagem)."""
+    "limite_429", "tempo_408", "bloqueia_python", "sem_resposta" (sondagem)."""
 
     def urlopen(requisicao, timeout=None):
         url = requisicao.full_url if hasattr(requisicao, "full_url") else requisicao
@@ -62,6 +62,14 @@ def rede(saude="ok", pagina="ok", sondagem="protegido"):
             raise urllib.error.HTTPError(url, 502, "Bad Gateway", {}, None)
         if modo == "recusado_400":
             raise urllib.error.HTTPError(url, 400, "Bad Request", {}, None)
+        if modo == "limite_429":
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, None)
+        if modo == "tempo_408":
+            raise urllib.error.HTTPError(url, 408, "Request Timeout", {}, None)
+        if modo == "bloqueia_python" and requisicao.get_header("User-agent", "").startswith("Python-urllib"):
+            raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+        if modo == "bloqueia_python" and "dist_exata" in caminho:
+            return Resposta(200, b"PAR1" + b"\x00" * 16)
         if modo == "exposto" and "dist_exata" in caminho:
             return Resposta(200, b"PAR1" + b"\x00" * 16)
         return Resposta(200)
@@ -121,6 +129,39 @@ class TestCodigoDeSaida(unittest.TestCase):
         codigo, texto = executar(sondagem="erro_5xx")
         self.assertEqual(codigo, 1)
         self.assertIn('"privacidade": "inconclusivo"', texto)
+
+    def test_429_e_408_na_sondagem_sao_inconclusivos(self):
+        # Limite de requisições ou tempo esgotado na borda: o servidor nem examinou o
+        # caminho, então nada foi conferido (revisão do PR #46).
+        for modo in ("limite_429", "tempo_408"):
+            codigo, texto = executar(sondagem=modo)
+            self.assertEqual(codigo, 1, modo)
+            self.assertIn('"privacidade": "inconclusivo"', texto)
+            self.assertIn("SONDAGEM INCONCLUSIVA", texto)
+
+    def test_sondagem_usa_o_mesmo_user_agent_da_saude(self):
+        # Um firewall que bloqueie só o agente "Python-urllib" não pode esconder um Parquet
+        # exposto: com o User-Agent próprio, a sondagem chega ao arquivo e acusa a exposição.
+        codigo, texto = executar(sondagem="bloqueia_python")
+        self.assertEqual(codigo, 2)
+        self.assertIn("FALHA DE PRIVACIDADE", texto)
+
+    def test_exposto_e_inconclusivo_aparecem_juntos_no_resumo(self):
+        def urlopen(requisicao, timeout=None):
+            url = requisicao.full_url
+            if url.endswith(("/_stcore/health", "/")):
+                return Resposta(200)
+            if "dist_exata" in url:
+                return Resposta(200, b"PAR1")
+            raise urllib.error.URLError("sem resposta")
+        saida = io.StringIO()
+        argv = ["checar_saude.py", BASE, "--vezes", "1", "--intervalo", "0"]
+        with mock.patch.object(cs.urllib.request, "urlopen", side_effect=urlopen), \
+                mock.patch.object(sys, "argv", argv), redirect_stdout(saida):
+            codigo = cs.main()
+        self.assertEqual(codigo, 2)
+        self.assertIn("FALHA DE PRIVACIDADE", saida.getvalue())
+        self.assertIn("SONDAGEM INCONCLUSIVA", saida.getvalue())
 
     def test_400_na_sondagem_conta_como_protegido(self):
         # O Streamlit recusa caminhos com ".." com 400: resposta do servidor, nada entregue.

@@ -109,7 +109,11 @@ def formatar_nota(x: float) -> str:
 
 
 def formatar_z(z: float | None) -> str:
-    return "indefinido" if z is None else f"{z:+.2f}".replace(".", ",")
+    if z is None:
+        return "indefinido"
+    # round(...) + 0.0 troca -0.0 por 0.0: sem isso, uma nota um pouco abaixo da média
+    # aparecia como "-0,00" ao lado do "+0,00" de quem ficou um pouco acima (revisão do #46).
+    return f"{round(z, 2) + 0.0:+.2f}".replace(".", ",")
 
 
 def grafico(faixas_area, nota: float, titulo: str) -> go.Figure:

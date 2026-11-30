@@ -130,6 +130,13 @@ class TestApp(unittest.TestCase):
         # (700 − 549,5) / 144,34 = +1,04
         self.assertEqual(at.dataframe[0].value.iloc[0]["Z da sua nota"], "+1,04")
 
+    def test_z_levemente_negativo_nao_aparece_como_menos_zero(self):
+        # (549,4 − 549,5) / 144,34 ≈ −0,0007: arredonda para 0,00, sem o sinal de menos.
+        at = self.abrir()
+        self.campo(at, "Matemática").set_value(549.4)
+        at.button[0].click().run()
+        self.assertEqual(at.dataframe[0].value.iloc[0]["Z da sua nota"], "+0,00")
+
     def test_redacao_fora_dos_multiplos_de_20_e_recusada(self):
         at = self.abrir()
         self.campo(at, "Redação").set_value(750.0)
