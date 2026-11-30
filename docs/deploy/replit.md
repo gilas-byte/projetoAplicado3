@@ -230,6 +230,7 @@ As duas medições não foram feitas no mesmo horário: o "antes" foi às 23h e 
 do efeito do código, a medição "depois" vai ser repetida à noite, perto do horário do
 "antes", antes de fechar a tabela do item 12.
 
+## Checklist de privacidade antes de divulgar o link
 
 Conferido na beta em 18 e 19/11/2026:
 
