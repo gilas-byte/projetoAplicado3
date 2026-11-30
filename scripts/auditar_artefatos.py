@@ -4,7 +4,8 @@
 Roda no computador da equipe e no Shell do Replit, antes de cada publicação
 (docs/deploy/replit.md). Para cada um dos cinco artefatos que o app lê:
 
-1. existe, abre como Parquet e tem as colunas esperadas;
+1. existe, abre como Parquet, tem as colunas esperadas, tem ao menos uma linha,
+   nenhum valor nulo e só notas finitas;
 2. a chave do grão não se repete: (ano, area, nota_min) nas faixas e
    (ano, area, recorte, grupo, nota) nas CDFs (docs/modelagem/README.md);
 3. n é positivo, as notas estão entre 0 e 1000 e cada CDF é coerente: dentro
@@ -15,8 +16,9 @@ Roda no computador da equipe e no Shell do Replit, antes de cada publicação
 5. o Brasil é o mesmo em todos: o total de elegíveis por edição e área na CDF
    nacional é igual ao grupo BR do Recorte territorial e do Capital escolar;
 6. o SHA-256 confere com docs/deploy/artefatos.sha256 (execução de referência).
-   Diferença de hash é aviso, não erro, porque o pipeline pode ser rodado de novo;
-   com --estrito vira erro.
+   Diferença de hash (ou artefato sem hash de referência) é aviso, não erro, porque
+   o pipeline pode ser rodado de novo; com --estrito vira erro, inclusive quando a
+   referência do arquivo não existe.
 
 Se tudo passar, grava data/analytics/_manifesto_publicacao.json (fora do git) com
 a data, o commit do código e o hash, o tamanho e o número de linhas de cada
@@ -27,7 +29,7 @@ Saída 0: pode publicar. Saída 1: não publicar.
 
 Uso:
   python scripts/auditar_artefatos.py               # confere e grava o manifesto
-  python scripts/auditar_artefatos.py --estrito     # hash diferente da referência também falha
+  python scripts/auditar_artefatos.py --estrito     # hash diferente ou ausente na referência também falha
   python scripts/auditar_artefatos.py --explicar    # mostra o plano (EXPLAIN ANALYZE) da consulta do app
 """
 
@@ -102,6 +104,18 @@ def conferir(con, nome: str, caminho: Path) -> list[str]:
     if colunas != ARTEFATOS[nome]:
         return [f"colunas {colunas}, esperado {ARTEFATOS[nome]}"]
     fonte = f"read_parquet('{caminho.as_posix()}')"  # caminho do servidor, não do usuário
+
+    # Um Parquet vazio com o esquema certo passaria em todas as contagens abaixo (zero
+    # linhas inválidas). Nulos também: em SQL, NULL <= 0 não é verdadeiro, então
+    # "WHERE n <= 0" não pega n nulo (v1.0.1).
+    if um(con, f"SELECT count(*) FROM {fonte}", []) == 0:
+        return ["arquivo sem nenhuma linha"]
+    colunas_nulas = [c for c in ARTEFATOS[nome] if um(con, f"SELECT count(*) FROM {fonte} WHERE {c} IS NULL", [])]
+    if colunas_nulas:
+        return [f"valores nulos na(s) coluna(s) {', '.join(colunas_nulas)}"]
+    notas = ("nota_min", "nota_max") if nome == "dist_notas.parquet" else ("nota",)
+    if um(con, f"SELECT count(*) FROM {fonte} WHERE " + " OR ".join(f"NOT isfinite({c})" for c in notas), []):
+        falhas.append("nota nao finita (NaN ou infinito)")
 
     if nome == "dist_notas.parquet":
         chave, minimo = "ano, area, nota_min", "n"
@@ -187,14 +201,20 @@ def main() -> int:
             problemas = [f"nao abriu como Parquet ({erro.__class__.__name__})"]
         falhas += [f"{nome}: {p}" for p in problemas]
         hash_ = sha256(caminho)
-        if nome in ref and ref[nome] != hash_:
+        if nome not in ref:
+            # No modo estrito, a referência é obrigatória: sem ela não há o que comparar (v1.0.1).
+            (falhas if args.estrito else avisos).append(f"{nome}: sem SHA-256 de referencia em {REFERENCIA.name}")
+        elif ref[nome] != hash_:
             (falhas if args.estrito else avisos).append(f"{nome}: SHA-256 diferente da referencia")
-        linhas = um(con, "SELECT count(*) FROM read_parquet(?)", [str(caminho)])
+        try:
+            linhas = um(con, "SELECT count(*) FROM read_parquet(?)", [str(caminho)])
+        except duckdb.Error:
+            linhas = None  # arquivo corrompido: a falha já foi registrada acima; o relatório segue
         arquivos[nome] = {"sha256": hash_, "bytes": caminho.stat().st_size, "linhas": linhas,
                           "igual_a_referencia": ref.get(nome) == hash_}
         tamanho = f"{caminho.stat().st_size / 1e6:.2f}".replace(".", ",")
-        print(f"{'OK   ' if not problemas else 'FALHA'} {nome}: {linhas:,}".replace(",", ".")
-              + f" linhas, {tamanho} MB")
+        print(f"{'OK   ' if not problemas else 'FALHA'} {nome}: "
+              + (f"{linhas:,}".replace(",", ".") if linhas is not None else "?") + f" linhas, {tamanho} MB")
     if not any(f.endswith("ausente em " + str(ANALYTICS / n)) for f in falhas for n in ARTEFATOS):
         try:
             falhas += conferir_brasil(con)
@@ -215,8 +235,10 @@ def main() -> int:
         "auditado_em_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "versao_codigo_git": commit_atual(),
         "piso_grupo": PISO_GRUPO,
-        "verificacoes": ["colunas", "chave_do_grao_unica", "n_positivo", "notas_entre_0_e_1000",
-                         "cdf_coerente", "piso_por_grupo", "brasil_igual_entre_artefatos", "sha256"],
+        "verificacoes": ["colunas", "nao_vazio", "sem_nulos", "notas_finitas", "chave_do_grao_unica",
+                         "n_positivo", "notas_entre_0_e_1000", "cdf_coerente", "piso_por_grupo",
+                         "brasil_igual_entre_artefatos", "sha256"],
+        "modo_estrito": args.estrito,
         "artefatos": arquivos,
         "tempo_segundos": round(time.perf_counter() - inicio, 2),
     }

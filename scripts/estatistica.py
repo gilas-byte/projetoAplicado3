@@ -85,6 +85,12 @@ def histograma(faixas_area: list[Faixa], largura: float = 20) -> list[tuple[floa
 
 # ===================================================== CDF EMPIRICA EXATA
 
+
+def _nota(item: tuple) -> float:
+    """Chave da busca binária: a nota é o primeiro campo de cada linha da CDF."""
+    return item[0]
+
+
 def percentil_exato_acumulado(
     distribuicao: list[tuple[float, int, int]], nota: float
 ) -> float:
@@ -102,8 +108,9 @@ def percentil_exato_acumulado(
         raise ValueError('distribuicao vazia: grupo insuficiente')
     if not isfinite(nota):
         raise ValueError('nota consultada precisa ser finita')
-    notas = [item[0] for item in distribuicao]
-    pos = bisect_left(notas, nota)
+    # Busca binária direto na distribuição (key=, Python 3.10+): O(log k) por consulta,
+    # sem montar a lista das k notas a cada chamada (v1.0.1).
+    pos = bisect_left(distribuicao, nota, key=_nota)
     ultima = distribuicao[-1]
     total = ultima[2] + ultima[1]
     if total <= 0:
@@ -213,8 +220,7 @@ def contagem_ate(distribuicao: list[tuple[float, int, int]], nota: float) -> int
     """Quantos participantes têm nota menor ou igual a `nota`."""
     if not distribuicao:
         raise ValueError('distribuicao vazia: grupo insuficiente')
-    notas = [item[0] for item in distribuicao]
-    pos = bisect_left(notas, nota)
+    pos = bisect_left(distribuicao, nota, key=_nota)
     if pos < len(distribuicao) and distribuicao[pos][0] == nota:
         return distribuicao[pos][2] + distribuicao[pos][1]
     if pos == len(distribuicao):
@@ -366,7 +372,7 @@ def dobro_posicao(cdf: list[tuple[float, int, int]], nota: float) -> tuple[int, 
     if not isfinite(nota):
         raise ValueError("nota consultada precisa ser finita")
     total = cdf[-1][1] + cdf[-1][2]
-    pos = bisect_left([item[0] for item in cdf], nota)
+    pos = bisect_left(cdf, nota, key=_nota)
     if pos == len(cdf):
         return 2 * total, total
     valor, n, abaixo = cdf[pos]
@@ -436,3 +442,26 @@ def formatar_percentil(p: float) -> str:
 
 def formatar_decimos(decimos: int) -> str:
     return f"{decimos // 10},{decimos % 10}%"
+
+
+def validar_nota(nota: object, nome_area: str, redacao: bool = False) -> float:
+    """Confere uma nota digitada, com as mesmas regras dos três módulos autorais.
+
+    Finita, de 0 a 1000; nas provas objetivas, no máximo uma casa decimal (como o INEP
+    publica); na redação, múltipla de 20. Devolve a nota como float ou levanta
+    ValueError com a mensagem para o usuário. Usada pela página inicial (v1.0.1); os
+    módulos mantêm a própria validação, que também confere edição, área e recorte.
+    """
+    if isinstance(nota, bool) or not isinstance(nota, (int, float)):
+        raise ValueError(f"A nota de {nome_area} precisa ser um número.")
+    nota = float(nota)
+    if not isfinite(nota):
+        raise ValueError(f"A nota de {nome_area} precisa ser um número finito.")
+    if not 0 <= nota <= 1000:
+        raise ValueError(f"A nota de {nome_area} deve estar entre 0 e 1000.")
+    if redacao:
+        if abs(nota / 20 - round(nota / 20)) > 1e-9:
+            raise ValueError("A nota da redação é sempre múltipla de 20 (ex.: 620, 640).")
+    elif abs(nota * 10 - round(nota * 10)) > 1e-6:
+        raise ValueError(f"A nota de {nome_area} tem no máximo uma casa decimal.")
+    return nota

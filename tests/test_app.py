@@ -74,7 +74,7 @@ class TestApp(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertEqual([m.label for m in at.metric], ["Matemática"])
         # 250 notas abaixo de 550 e metade do empate: (250 + 0,5) / 500.
-        self.assertEqual(at.metric[0].delta, "acima de 50.1% dos participantes")
+        self.assertEqual(at.metric[0].delta, "acima de 50,1% dos participantes")  # vírgula, como no resto do app
 
     def test_area_sem_dados_vira_grupo_insuficiente(self):
         at = self.abrir()
@@ -94,7 +94,8 @@ class TestApp(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertEqual([aba.label for aba in at.tabs], ["Visão simples", "Visão técnica"])
         texto = " ".join(m.value for m in at.tabs[0].markdown)
-        self.assertIn("Sua nota foi maior que a de 50,1% dos participantes: cerca de 50 em cada 100.", texto)
+        self.assertIn("Sua nota ficou acima de 50,1% dos participantes: cerca de 50 em cada 100. "
+                      "Quem tirou a mesma nota conta pela metade.", texto)
 
     def test_quartis_e_caixa_protegida(self):
         at = self.abrir()
@@ -108,6 +109,47 @@ class TestApp(unittest.TestCase):
         self.assertIn("mediana foi 549,0", texto)
         self.assertIn("entre 324,0 e 774,0", texto)
         self.assertIn("percentis 5 a 95", texto)
+
+    def test_visao_tecnica_mostra_media_desvio_e_z(self):
+        at = self.abrir()
+        self.campo(at, "Matemática").set_value(550.0)
+        at.button[0].click().run()
+        self.assertFalse(at.exception)
+        tabela = at.dataframe[0].value
+        # 500 notas inteiras de 300 a 799, 1000 pessoas cada: média 549,5, mediana 549,
+        # desvio populacional sqrt((500² − 1) / 12) = 144,34; Z de 550 = 0,5 / 144,34 = +0,00.
+        self.assertEqual(list(tabela.columns),
+                         ["Área", "Participantes", "Média", "Mediana", "Desvio-padrão", "Z da sua nota"])
+        linha = tabela.iloc[0].tolist()
+        self.assertEqual(linha, ["Matemática", "500.000", "549,5", "549,0", "144,3", "+0,00"])
+
+    def test_z_score_com_nota_afastada_da_media(self):
+        at = self.abrir()
+        self.campo(at, "Matemática").set_value(700.0)
+        at.button[0].click().run()
+        # (700 − 549,5) / 144,34 = +1,04
+        self.assertEqual(at.dataframe[0].value.iloc[0]["Z da sua nota"], "+1,04")
+
+    def test_z_levemente_negativo_nao_aparece_como_menos_zero(self):
+        # (549,4 − 549,5) / 144,34 ≈ −0,0007: arredonda para 0,00, sem o sinal de menos.
+        at = self.abrir()
+        self.campo(at, "Matemática").set_value(549.4)
+        at.button[0].click().run()
+        self.assertEqual(at.dataframe[0].value.iloc[0]["Z da sua nota"], "+0,00")
+
+    def test_redacao_fora_dos_multiplos_de_20_e_recusada(self):
+        at = self.abrir()
+        self.campo(at, "Redação").set_value(750.0)
+        at.button[0].click().run()
+        self.assertFalse(at.exception)
+        self.assertIn("múltipla de 20", at.error[0].value)
+        self.assertEqual(len(at.metric), 0)
+
+    def test_objetiva_com_duas_casas_decimais_e_recusada(self):
+        at = self.abrir()
+        self.campo(at, "Matemática").set_value(550.25)
+        at.button[0].click().run()
+        self.assertIn("no máximo uma casa decimal", at.error[0].value)
 
     def test_notas_nao_vao_para_a_url(self):
         at = self.abrir()
