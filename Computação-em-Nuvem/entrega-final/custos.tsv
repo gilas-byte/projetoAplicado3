@@ -1,0 +1,15 @@
+tipo	item	quantidade	preco_unitario_usd	custo_usd	fonte
+real	VM sempre ativa (Reserved VM compartilhada 0,5 vCPU 2 GiB)	267,88 h	0,0208 por hora	5,57	Painel Uso 30/11/2026 (print 08)
+real	Agent do Replit (configuracao e conferencia da publicacao)	-	variavel	1,53	Painel Uso 30/11/2026 (print 08)
+real	Dados enviados aos visitantes	3,36 GiB	0,05 por GiB	0,17	Painel Uso 30/11/2026 (print 08)
+real	Armazenamento (12,6 MB de artefatos)	-	-	0,00	Painel Uso 30/11/2026 (print 08)
+real	Total do Radar ENEM no ciclo 06/11 a 05/12/2026	-	-	7,27	Painel Uso por projeto (print 09)
+projecao	VM sempre ativa por mes	730 h	0,0208 por hora	15,18	nuvem.md secao 6
+projecao	Trafego por mes (ritmo de novembro)	cerca de 5 GiB	0,05 por GiB	0,25	estimativa a partir do ciclo
+projecao	Agent por mes (so em republicacao)	-	variavel	0 a 2,00	estimativa a partir do ciclo
+projecao	Total mensal estimado	-	-	15,4 a 17,4	soma
+plano	Replit Core (desconto de estudante, pago pelo PO)	1 mes	10,00	10,00	Faturamento (print 11)
+plano	Creditos mensais incluidos no Core	1 mes	-	-20,00	Uso (print 07: 8,79 gastos + 11,21 restantes)
+cenario	VM dedicada (1 vCPU 4 GB) sempre ativa	730 h	cerca de 0,048 por hora	cerca de 35	nuvem.md secao 6
+cenario	Autoscale com acesso esporadico	-	por requisicao e computacao	menor que a VM, com partida a frio	nuvem.md secao 1
+cenario	Estimativa da AV1 (camada gratuita)	-	-	0,00	Plano de Trabalho AV1
