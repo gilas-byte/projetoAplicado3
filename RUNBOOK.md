@@ -157,8 +157,8 @@ não um erro, e não aparece depois que o app fica no ar.
 | Campo | Ativo hoje | Proposta (Aula 13) |
 | --- | --- | --- |
 | Métrica | `GET /_stcore/health`, página inicial e sondagem dos artefatos pelo link público (`checar_saude.py`) | Health sintético a cada 30 s; evento de falta de memória (OOM) e reinício do processo; memória em relação aos 2 GiB |
-| Limiar e janela | Qualquer falha numa execução a cada 3 h (5 requisições por endpoint, 10 s de limite cada) | **Crítico:** health diferente de 200 em 2 checagens seguidas (1 min) ou qualquer OOM. **Aviso:** memória acima de 85% por 5 min (o pico normal é 41%) |
-| Notificação | E-mail do GitHub a quem acompanha o repositório quando o workflow falha. **No Replit (ligados e conferidos em 30/11/2026):** e-mail de tempo de atividade ("Ativar notificações por e-mail sobre o tempo de atividade do aplicativo") e "Alertas de monitoramento", com a aba *Alertas* do Monitoramento (0 ativos em 30/11) | Checagem de 30 s e alerta de memória acima de 85% |
+| Limiar e janela | Qualquer falha numa execução a cada 3 h (5 requisições por endpoint, 10 s de limite cada) | **Crítico:** health diferente de 200 em 2 checagens seguidas (1 min) ou qualquer OOM. **Aviso:** memória acima de 1.950 MiB (cerca de 95% dos 2 GiB) por 5 min, ou qualquer reinício por falta de memória (o uso normal da v1.0.1 é de cerca de 92%, DL-12) |
+| Notificação | E-mail do GitHub a quem acompanha o repositório quando o workflow falha. **No Replit (ligados e conferidos em 30/11/2026):** e-mail de tempo de atividade ("Ativar notificações por e-mail sobre o tempo de atividade do aplicativo") e "Alertas de monitoramento", com a aba *Alertas* do Monitoramento (0 ativos em 30/11) | Checagem de 30 s e alerta de memória acima de 1.950 MiB (cerca de 95%) |
 | Impacto no usuário | Página em branco ou em "Connecting"; quem estava no meio de uma consulta perde o resultado | Igual |
 | Ação | Seção 9 | Seção 9 |
 
@@ -175,7 +175,7 @@ causa e a falha volta no próximo acesso.
 | Sintoma | Diagnóstico | Ação |
 | --- | --- | --- |
 | Monitor falhou ou link fora do ar | Painel da publicação: estado e logs das últimas execuções; `curl` no health | Se o log mostrar erro do app depois de uma publicação nova: **rollback** (seção 10). Se não houver causa no código: reiniciar a publicação pelo painel e validar (seção 6) |
-| Processo encerrado sem erro no log, memória no teto | Painel de Monitoramento: memória perto de 2 GiB antes da queda | Reiniciar e aquecer. Se repetir com uso real, abrir decisão sobre a VM dedicada (1 vCPU, 4 GB, cerca de US$ 35/mês; `docs/av6/nuvem.md`, seção 6) |
+| Processo encerrado sem erro no log, memória no teto | Painel de Monitoramento: memória perto de 2 GiB antes da queda | Reiniciar e aquecer. Se repetir, aplicar a DL-12: antecipar a v1.1 (artefatos compactos em memória). A VM dedicada (1 vCPU, 4 GB, cerca de US$ 35/mês; `docs/av6/nuvem.md`, seção 6) só entra, com DL nova, se a compactação não resolver |
 | Página com "Artefato do módulo ausente" | No Shell: `ls data/analytics` e `python scripts/auditar_artefatos.py` | Restaurar os artefatos (seção 11) e **republicar**: a publicação é uma cópia congelada do projeto |
 | Lentidão acima de 3 s (RNF02) | `python scripts/medir_producao.py` de fora do Replit; painel de CPU | Comparar com a linha de base de 29/11; se persistir, decisão sobre a VM dedicada |
 | `checar_saude.py` com saída 1 só por sondagem inconclusiva | O JSON lista os caminhos em `sondagens_inconclusivas` | Rodar de novo em alguns minutos. Se continuar, tratar como possível falha do app (primeira linha) |

@@ -10,13 +10,19 @@ commits sem merge; PRs integrados de #1 a #49).
 | Integrante | Papel | Camada sob responsabilidade em Nuvem | Commits na `main` | PRs integrados (autor) | Aprovações dadas | Evidências principais |
 | --- | --- | --- | --- | --- | --- | --- |
 | Samuel Silva de Rezende (`kiraabin`) | Product Owner | Hospedagem e operação no Replit: publicação, republicações, monitor externo, custos, painel, IAM da conta, decisões (DL-06, DL-08, DL-10 a DL-12) | 93 | 19 | 14 | PRs #33, #35, #36, #37 (publicação beta), #39 (cache sem cópia e monitor), #46 (v1.0.1) e o PR da entrega final; prints do painel |
-| Vinícius Joacir dos Anjos (`vini20041994`) | Desenvolvedor e responsável por Cloud no Plano de Trabalho | Laboratórios das Aulas 3 a 13 aplicados ao Radar ENEM, medições de desempenho em produção, runbook, versões | 44 | 17 | 18 | PRs #44 (Aulas 3 a 13 e análise dos incrementos), #45 (medição antes), #48 (`RUNBOOK.md`), #49 (medição depois); tag `v1.0.1` e Releases |
+| Vinícius Joacir dos Anjos (`vini20041994`) | Desenvolvedor e responsável por Cloud no Plano de Trabalho | Camadas de dados (RAW → TRUSTED → ANALYTICS, PRs #3 a #5), laboratórios das Aulas 3 a 13 aplicados ao Radar ENEM, medições de desempenho em produção, runbook, versões | 44 | 17 | 18 | PRs #3, #4 e #5 (fundação de dados, ETL e ANALYTICS), #44 (Aulas 3 a 13 e análise dos incrementos), #45 (medição antes), #48 (`RUNBOOK.md`), #49 (medição depois); tag `v1.0.1` e Releases |
 | Guilherme da Silva Anselmo (`gilas-byte`) | QA e front; dono do repositório | Front e servidor de estáticos (DL-09), configuração do repositório e proteção da `main` | 31 | 7 | 2 | PR #30 (front), DL-09, ruleset `proteger-main` (issue #47) |
 
 Os commits somam os nomes de autor usados por cada integrante (por exemplo, `Samuel Silva de
 Rezende` e `kiraabin`). A metodologia da equipe é revisão em PR, não commit obrigatório por
 pessoa (Plano de Trabalho e Aula 13): toda mudança na `main` passou por PR revisado por
-outro integrante. Cada integrante apresenta a parte da sua camada.
+outro integrante. A tabela de contribuição do PDF traz a camada e os commits de cada
+integrante, com links diretos.
+
+Lista de commits de cada integrante no GitHub:
+[Samuel](https://github.com/gilas-byte/projetoAplicado3/commits?author=kiraabin),
+[Vinícius](https://github.com/gilas-byte/projetoAplicado3/commits?author=vini20041994) e
+[Guilherme](https://github.com/gilas-byte/projetoAplicado3/commits?author=gilas-byte).
 
 ## 2. Versões identificáveis por incremento
 
