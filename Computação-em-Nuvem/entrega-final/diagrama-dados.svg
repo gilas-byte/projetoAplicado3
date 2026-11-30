@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" font-family="'DejaVu Sans', Arial, sans-serif" font-size="12.5" fill="#1f2933">
+  <title>Radar ENEM: camadas de dados (raw, processed, analytics e app)</title>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334e68"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="400" fill="#ffffff"/>
+  <text x="20" y="30" font-size="17" font-weight="bold">Radar ENEM: camadas de dados</text>
+  <text x="20" y="50" fill="#52606d">Os dados só sobem para a nuvem depois de agregados e com piso de grupo. Nada do que o visitante digita é gravado.</text>
+
+  <!-- Faixas de localização -->
+  <rect x="10" y="66" width="565" height="300" rx="12" fill="#f0f4f8" stroke="#9fb3c8" stroke-dasharray="6 4"/>
+  <text x="24" y="86" font-weight="bold" fill="#334e68">Fora da nuvem: computadores da equipe</text>
+  <rect x="600" y="66" width="590" height="300" rx="12" fill="#fffaf0" stroke="#de911d" stroke-dasharray="6 4"/>
+  <text x="614" y="86" font-weight="bold" fill="#8d2b0b">Nuvem: projeto privado e Reserved VM no Replit</text>
+
+  <!-- RAW -->
+  <rect x="25" y="100" width="255" height="250" rx="10" fill="#ffffff" stroke="#334e68" stroke-width="1.5"/>
+  <text x="152" y="124" text-anchor="middle" font-weight="bold" font-size="14">raw (RAW)</text>
+  <text x="38" y="148">Microdados do INEP, 2019 a 2022</text>
+  <text x="38" y="170"><tspan font-weight="bold">Volume:</tspan> 2,40 GB (zip)</text>
+  <text x="38" y="188">e 7,51 GB (CSV)</text>
+  <text x="38" y="210"><tspan font-weight="bold">Serviço:</tspan> disco local</text>
+  <text x="38" y="232"><tspan font-weight="bold">Acesso:</tspan> só o ETL</text>
+  <text x="38" y="254"><tspan font-weight="bold">Retenção:</tspan> enquanto o projeto</text>
+  <text x="38" y="272">existir; hash dos zips no Git</text>
+  <text x="38" y="294"><tspan font-weight="bold">Custo:</tspan> zero</text>
+  <text x="38" y="318" font-size="11.5" fill="#52606d">Recuperável: novo download</text>
+  <text x="38" y="334" font-size="11.5" fill="#52606d">do INEP, conferido pelo hash</text>
+
+  <line x1="280" y1="225" x2="308" y2="225" stroke="#334e68" stroke-width="2" marker-end="url(#seta)"/>
+
+  <!-- TRUSTED -->
+  <rect x="310" y="100" width="255" height="250" rx="10" fill="#ffffff" stroke="#334e68" stroke-width="1.5"/>
+  <text x="437" y="124" text-anchor="middle" font-weight="bold" font-size="14">processed (TRUSTED)</text>
+  <text x="323" y="148">Parquet ZSTD por edição</text>
+  <text x="323" y="170"><tspan font-weight="bold">Volume:</tspan> 374,3 MB</text>
+  <text x="323" y="192"><tspan font-weight="bold">Serviço:</tspan> disco local</text>
+  <text x="323" y="214"><tspan font-weight="bold">Acesso:</tspan> só o pipeline</text>
+  <text x="323" y="236"><tspan font-weight="bold">Retenção:</tspan> reproduzível</text>
+  <text x="323" y="254">a partir da RAW</text>
+  <text x="323" y="276"><tspan font-weight="bold">Custo:</tspan> zero</text>
+  <text x="323" y="300" font-size="11.5" fill="#52606d">Manifesto com run_id,</text>
+  <text x="323" y="316" font-size="11.5" fill="#52606d">commit e contagens</text>
+
+  <!-- seta para a nuvem -->
+  <line x1="565" y1="225" x2="613" y2="225" stroke="#334e68" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <text x="589" y="212" text-anchor="middle" font-size="10.5">envio</text>
+  <text x="589" y="246" text-anchor="middle" font-size="10.5">manual</text>
+
+  <!-- ANALYTICS -->
+  <rect x="615" y="100" width="290" height="250" rx="10" fill="#e3f8ff" stroke="#0b69a3" stroke-width="1.5"/>
+  <text x="760" y="124" text-anchor="middle" font-weight="bold" font-size="14">analytics (ANALYTICS)</text>
+  <text x="628" y="148">5 artefatos Parquet agregados,</text>
+  <text x="628" y="166">piso de grupo aplicado</text>
+  <text x="628" y="188"><tspan font-weight="bold">Volume:</tspan> 12,6 MB</text>
+  <text x="628" y="210"><tspan font-weight="bold">Serviço:</tspan> arquivos do projeto</text>
+  <text x="628" y="228">privado (data/analytics/)</text>
+  <text x="628" y="250"><tspan font-weight="bold">Acesso:</tspan> só o backend lê;</text>
+  <text x="628" y="268">fora do Git, não servidos por HTTP</text>
+  <text x="628" y="290"><tspan font-weight="bold">Retenção:</tspan> troca só com auditoria</text>
+  <text x="628" y="308">de hash e nova publicação</text>
+  <text x="628" y="330"><tspan font-weight="bold">Custo:</tspan> desprezível</text>
+
+  <line x1="905" y1="225" x2="933" y2="225" stroke="#334e68" stroke-width="2" marker-end="url(#seta)"/>
+
+  <!-- APP -->
+  <rect x="935" y="100" width="240" height="250" rx="10" fill="#e3f8ff" stroke="#0b69a3" stroke-width="1.5"/>
+  <text x="1055" y="124" text-anchor="middle" font-weight="bold" font-size="14">app (Streamlit)</text>
+  <text x="948" y="148">Lê os artefatos em memória</text>
+  <text x="948" y="166">(st.cache_resource)</text>
+  <text x="948" y="188"><tspan font-weight="bold">Volume:</tspan> nada persistido</text>
+  <text x="948" y="210"><tspan font-weight="bold">Serviço:</tspan> Reserved VM</text>
+  <text x="948" y="232"><tspan font-weight="bold">Acesso:</tspan> público, HTTPS 443</text>
+  <text x="948" y="254"><tspan font-weight="bold">Retenção:</tspan> nenhuma; as</text>
+  <text x="948" y="272">notas ficam só na sessão (R6)</text>
+  <text x="948" y="294"><tspan font-weight="bold">Custo:</tspan> parte da VM</text>
+  <text x="948" y="312">(cerca de US$ 15 por mês)</text>
+
+  <text x="20" y="390" font-size="11.5" fill="#52606d">Backup: cópia de referência dos artefatos com o PO e SHA-256 em docs/deploy/artefatos.sha256; restauração testada na Aula 8. Fontes: relatório da AV6 (cap. 3) e docs/av6/nuvem.md (seção 5).</text>
+</svg>

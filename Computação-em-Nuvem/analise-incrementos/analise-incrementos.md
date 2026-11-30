@@ -3,6 +3,12 @@
 Disciplina Computação em Nuvem (Prof. Felipe Sovernigo). Integrantes: Guilherme da Silva
 Anselmo, Vinícius Joacir dos Anjos, Samuel Silva de Rezende. Análise feita em 29/11/2026.
 
+> **Substituída em 30/11/2026.** Esta análise segue os 14 slides do Trabalho Incremental. A
+> entrega final segue o Checklist Unificado (18 itens) e está em
+> [`../entrega-final/`](../entrega-final/README.md), com o mapa dos itens e o PDF único
+> gerado de `relatorio-nuvem.md` (issue #43, tarefa E). Este arquivo fica como registro; as
+> atribuições da seção 4 não valem mais.
+
 **Fontes consultadas:**
 
 - os slides "Trabalho Incremental em Computação em Nuvem" (14 slides);

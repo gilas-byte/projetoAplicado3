@@ -1,0 +1,36 @@
+# Requisições de sucesso e de erro na produção, pelo link público (item 5)
+# 30/11/2026 13:44 (Brasília), de fora do Replit (computador do Vinícius), só GET
+# Formato: código HTTP, tempo total e bytes recebidos
+
+## sucesso: health check
+$ curl -s -o /dev/null -w '%{http_code}  %{time_total}s  %{size_download} bytes' 'https://radarenem-projetoaplicado3-kirasapiens.replit.app/_stcore/health'
+200  0.391718s  2 bytes
+
+## sucesso: página inicial
+$ curl -s -o /dev/null -w '%{http_code}  %{time_total}s  %{size_download} bytes' 'https://radarenem-projetoaplicado3-kirasapiens.replit.app/'
+200  0.432855s  6467 bytes
+
+## sucesso: arquivo estático permitido (licença das fontes)
+$ curl -s -o /dev/null -w '%{http_code}  %{time_total}s  %{size_download} bytes' 'https://radarenem-projetoaplicado3-kirasapiens.replit.app/app/static/fonts/OFL.txt'
+200  0.270417s  4456 bytes
+
+## erro esperado: mídia inexistente
+$ curl -s -o /dev/null -w '%{http_code}  %{time_total}s  %{size_download} bytes' 'https://radarenem-projetoaplicado3-kirasapiens.replit.app/media/inexistente.png'
+404  0.280051s  14 bytes
+
+## erro esperado: tentativa de sair da pasta estática (DL-09)
+$ curl -s -o /dev/null -w '%{http_code}  %{time_total}s  %{size_download} bytes' 'https://radarenem-projetoaplicado3-kirasapiens.replit.app/app/static/..%2f..%2fdata%2fanalytics%2fdist_notas.parquet'
+400  0.185778s  11 bytes
+
+## erro esperado: caminho com .. sem codificar
+$ curl -s -o /dev/null -w '%{http_code}  %{time_total}s  %{size_download} bytes' 'https://radarenem-projetoaplicado3-kirasapiens.replit.app/app/static/../../data/analytics/dist_territorial.parquet'
+302  0.397580s  0 bytes
+# Seguindo o redirecionamento (curl -L -D -):
+#   HTTP/2 302, location: /data/analytics/dist_territorial.parquet (o proxy normaliza o "..")
+#   HTTP/2 200, content-type text/html; charset=utf-8, 6467 bytes: é a página do app, e não o
+#   artefato (um Parquet começa com os bytes "PAR1"; o corpo recebido começa com "<!--").
+#   Nenhum artefato servido.
+
+## redirecionamento: porta 80 para HTTPS
+$ curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' http://radarenem-projetoaplicado3-kirasapiens.replit.app/
+301 -> https://radarenem-projetoaplicado3-kirasapiens.replit.app:443/

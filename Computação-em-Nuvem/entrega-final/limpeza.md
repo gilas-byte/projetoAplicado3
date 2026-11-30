@@ -19,19 +19,45 @@ ocioso do projeto na nuvem.
 
 Os laboratórios de Docker, PostgreSQL, rede em camadas e Nginx (Aulas 5 a 13) rodaram nos
 computadores da equipe, nunca numa conta de nuvem paga, e foram desligados ao fim de cada
-aula. O que ficou guardado, parado, foi o contêiner e o volume `radar-enem-pg` da Aula 9
-(análise dos incrementos, seção 3).
+aula. Inventário de 30/11/2026, no computador onde as Aulas 9 e 11 rodaram (`docker ps -a`,
+`docker volume ls` e `docker network ls`):
 
-Remoção, no computador onde a Aula 9 rodou (registrar a saída em
-`evidencias/03-limpeza-laboratorios.txt`):
+| Recurso | Origem | Situação | Ação |
+| --- | --- | --- | --- |
+| Contêiner `radar-enem-pg` (`postgres:16`) e volume `radar-enem-pg` | Aula 9 (`aula09-postgresql/aula09.md`) | Parado desde 29/11 | Removidos |
+| Contêineres `radar-proxy`, `radar-backend` e `radar-db` (este com um volume anônimo, `8b7a45e7…`) | Primeira execução do roteiro da Aula 11, em 05/11: projeto Compose `radar-enem-network`, fora do repositório (`aula11-redes/aula11.md`, seção 1) | Parados desde 05/11 | Removidos, com o volume anônimo |
+| Redes `radar-enem-network_frontend-net` e `radar-enem-network_backend-net` | Mesma execução de 05/11 | Sem contêiner ativo | Removidas |
+| Volume `radar-db-dados` | Outra atividade, anterior à disciplina (criado em 15/10; `aula09-postgresql/aula09.md`, linha 26) | Sem contêiner | **Mantido**: não é recurso do Radar ENEM; aparece na listagem só por causa do nome |
+
+A execução da Aula 11 versionada no repositório (projeto `radar-enem-rede`, contêineres
+`radar-enem-proxy`, `radar-enem-backend` e `radar-enem-db`) e as das Aulas 12 e 13 já não
+deixaram contêineres nem redes.
+
+Remoção feita em 30/11/2026 com os comandos abaixo, executados com `bash -x`; a saída completa,
+com cada comando antes do resultado, está em
+[`evidencias/03-limpeza-laboratorios.txt`](evidencias/03-limpeza-laboratorios.txt). Ao fim,
+não restou contêiner `radar*` nem rede `radar-enem*`, e o único volume `radar*` é o
+`radar-db-dados`, mantido de propósito.
 
 ```bash
-docker ps -a --filter name=radar-enem
-docker volume ls --filter name=radar-enem
+# Antes
+docker ps -a --filter name=radar
+docker volume ls --filter name=radar
+docker network ls --filter name=radar-enem
+
+# Aula 9
 docker rm -f radar-enem-pg
 docker volume rm radar-enem-pg
-docker ps -a --filter name=radar-enem
-docker volume ls --filter name=radar-enem
+
+# Aula 11, execução de 05/11 (-v remove também o volume anônimo do radar-db)
+docker rm -f -v radar-proxy radar-backend radar-db
+docker network rm radar-enem-network_frontend-net radar-enem-network_backend-net
+
+# Depois: nenhum contêiner, só o volume radar-db-dados e nenhuma rede
+docker ps -a --filter name=radar
+docker volume ls --filter name=radar
+docker network ls --filter name=radar-enem
+docker volume inspect 8b7a45e70571c1dbeeb98485b493c41179568ac4bebfd8a02e4b4ed6791326da || echo "volume anônimo do radar-db removido"
 ```
 
 ## 3. Repositório: branches já integradas
