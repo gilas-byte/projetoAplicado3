@@ -42,8 +42,8 @@ capítulo autoral.
 - **Publicação:** a republicação de 24/11/2026 foi a do PR #38, anterior ao pente fino. O
   pente fino entrou no ar na republicação de 30/11/2026, feita a partir da `main`
   (`c93ba9b`) depois da medição de linha de base pelo navegador (PR #45,
-  `docs/deploy/medicoes/`). O registro dessa republicação, com a medição do depois, vai
-  para `docs/deploy/replit.md` no PR da tarefa F da issue #43.
+  `docs/deploy/medicoes/`). O registro dessa republicação e a medição do depois estão em
+  `docs/deploy/replit.md` (PR #49).
 - **Link público:** o mesmo da beta, registrado no README.
 - **Artefatos publicados:** os mesmos cinco da beta, conferidos por
   `scripts/auditar_artefatos.py` antes de cada publicação.
@@ -68,7 +68,12 @@ capítulo autoral.
 
 ## v1.0.1 (correções depois da AV6)
 
-- **Tag:** `v1.0.1`, a criar na `main` depois do merge do PR destas correções.
+- **Tag:** `v1.0.1`, criada em 30/11/2026 no commit `c212a7f` (merge do PR #46), com as
+  Releases [v1.0](https://github.com/gilas-byte/projetoAplicado3/releases/tag/v1.0) e
+  [v1.0.1](https://github.com/gilas-byte/projetoAplicado3/releases/tag/v1.0.1) no GitHub,
+  sem nenhum arquivo de dados anexado.
+- **Publicação:** em 30/11/2026, das 09:53 às 09:56 (build `ae45ab86`), conferida por
+  `checar_saude.py` e pelo monitor (`docs/deploy/replit.md`).
 - **Link público:** o mesmo da v1.0. Os artefatos não mudam (mesmos cinco arquivos e hashes).
 - **Origem:** auditoria externa do repositório feita depois da entrega da AV6 (issue #43,
   tarefa C). Nenhuma mudança de arquitetura.
@@ -102,6 +107,9 @@ capítulo autoral.
 - Os mesmos da v1.0.
 - O monitor fica mais rigoroso: uma instabilidade de rede na sondagem de privacidade agora
   gera falha (e e-mail do GitHub) em vez de passar em silêncio.
+- Memória da publicação em cerca de 92% dos 2 GiB com todas as páginas carregadas
+  (30/11/2026), efeito do cache sem cópia da v1.0. Decisão e gatilho na DL-12; correção
+  prevista para a v1.1.
 
 **Como voltar** (rollback): republicar o commit da tag `v1.0`, conforme
 `docs/deploy/replit.md`.
