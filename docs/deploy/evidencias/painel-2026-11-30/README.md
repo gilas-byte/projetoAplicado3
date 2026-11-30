@@ -1,7 +1,8 @@
 # Painel do Replit em 30/11/2026
 
-Capturas do painel da conta e da publicação do Radar ENEM, tiradas em 30/11/2026, entre
-14:50 e 15:15 (horário de Brasília), só com leitura: nenhuma configuração foi alterada. A
+Capturas do painel da conta e da publicação do Radar ENEM (prints 01 a 18) e da segurança da
+conta do PO no GitHub (print 19), tiradas em 30/11/2026, entre
+14:50 e 15:30 (horário de Brasília), só com leitura: nenhuma configuração foi alterada. A
 publicação estava no build `ae45ab86` (código `c212a7f`, v1.0.1).
 
 Antes de entrar no repositório, três trechos foram cobertos com uma tarja cinza: os
@@ -29,3 +30,4 @@ senha, token, chave ou segredo.
 | `16-app-territorial-barras.jpg` | Visão simples do territorial com as três barras | 13 |
 | `17-conta-avancado-autenticacao.png` | Configurações da conta, Avançado: SSO SAML, provisionamento de membros e logs de auditoria exigem o plano Enterprise (captura do PO) | 4 |
 | `18-conta-avancado-seguranca-privacidade.png` | Configurações de segurança e de privacidade da conta (auto-proteção de dependências, verificação de segurança obrigatória, publicações privadas), também do plano Enterprise (captura do PO) | 4 |
+| `19-github-2fa-po.png` | GitHub do PO (`kiraabin`), Senha e autenticação: autenticação em dois fatores com **aplicativo autenticador configurado** e códigos de recuperação já visualizados (nenhum código, QR code ou e-mail aparece) | 4 |
