@@ -127,8 +127,9 @@ publicar, abra as quatro páginas. Consulta de controle: página Início, Matem�
 
 | O quê | Onde |
 | --- | --- |
-| Logs da aplicação e da publicação (build, início, erros) | Painel da publicação no Replit, aba de logs |
-| CPU e memória da VM | Painel de Monitoramento da publicação (ligado na publicação) |
+| Logs da aplicação e da publicação (build, início, erros) | Ferramenta **Publicação** do projeto no Replit, aba **Registros** |
+| CPU, memória, requisições, status HTTP e latência | Ferramenta **Monitoramento**: blocos *Integridade do projeto*, *Desempenho* (requisições, status HTTP em 24 h, durações) e *Recursos* (CPU e memória, de 1 hora a 1 semana) |
+| Consumo e custo | Configurações da conta → **Uso** (por recurso e por projeto) e **Faturamento** |
 | Disponibilidade e privacidade vistas de fora | Aba **Actions** do GitHub, workflow "Monitor da publicação", com o resumo JSON de cada execução |
 | Medições pelo navegador | `scripts/medir_producao.py` → `docs/deploy/medicoes/producao-*.json` |
 
@@ -136,16 +137,28 @@ O Streamlit **não registra requisições** (achado da Aula 13): o log tem só a
 avisos e erros. Nada do que o usuário digita aparece em log (R6): as notas trafegam pelo
 WebSocket e o código não as escreve.
 
-Referência de uso normal (beta, 19/11/2026, painel do Replit): memória com pico de 838 MiB
-(41% dos 2 GiB) e média de 782 MiB; CPU com média de 16% e pico de 50% da cota.
+Referência de uso normal:
+
+| Data | Versão | Memória | CPU |
+| --- | --- | --- | --- |
+| 19/11/2026 (beta) | `st.cache_data` | pico de 838 MiB (41% dos 2 GiB), média de 782 MiB | média de 16%, pico de 50% |
+| 30/11/2026 (v1.0.1) | `st.cache_resource` | **cerca de 1.890 MiB (cerca de 92%)**, estável desde as 10:15, sem crescimento | cerca de 8%, picos de 110% e 55% na partida a frio |
+
+A v1.0.1 guarda os artefatos uma vez para todas as sessões, em vez de copiá-los a cada
+clique: gasta menos CPU por consulta e mais memória fixa. A margem que sobra é pequena; a
+decisão e o gatilho de ação estão na DL-12 (`docs/decisoes/README.md`).
+
+Na partida, o log mostra uma sequência de `healthcheck failed ... returned status 500`
+(42 vezes em 30/11) até o servidor subir (`Uvicorn server started`). É o tempo de carga,
+não um erro, e não aparece depois que o app fica no ar.
 
 ## 8. Alerta operacional
 
 | Campo | Ativo hoje | Proposta (Aula 13) |
 | --- | --- | --- |
 | Métrica | `GET /_stcore/health`, página inicial e sondagem dos artefatos pelo link público (`checar_saude.py`) | Health sintético a cada 30 s; evento de falta de memória (OOM) e reinício do processo; memória em relação aos 2 GiB |
-| Limiar e janela | Qualquer falha numa execução a cada 3 h (5 requisições por endpoint, 10 s de limite cada) | **Crítico:** health diferente de 200 em 2 checagens seguidas (1 min) ou qualquer OOM. **Aviso:** memória acima de 85% por 5 min (o pico normal é 41%) |
-| Notificação | E-mail do GitHub a quem acompanha o repositório quando o workflow falha | Serviço de checagem de 30 s ou alertas do próprio Replit |
+| Limiar e janela | Qualquer falha numa execução a cada 3 h (5 requisições por endpoint, 10 s de limite cada) | **Crítico:** health diferente de 200 em 2 checagens seguidas (1 min) ou qualquer OOM. **Aviso:** memória acima de 1.950 MiB (cerca de 95% dos 2 GiB) por 5 min, ou qualquer reinício por falta de memória (o uso normal da v1.0.1 é de cerca de 92%, DL-12) |
+| Notificação | E-mail do GitHub a quem acompanha o repositório quando o workflow falha. **No Replit (ligados e conferidos em 30/11/2026):** e-mail de tempo de atividade ("Ativar notificações por e-mail sobre o tempo de atividade do aplicativo") e "Alertas de monitoramento", com a aba *Alertas* do Monitoramento (0 ativos em 30/11) | Checagem de 30 s e alerta de memória acima de 1.950 MiB (cerca de 95%) |
 | Impacto no usuário | Página em branco ou em "Connecting"; quem estava no meio de uma consulta perde o resultado | Igual |
 | Ação | Seção 9 | Seção 9 |
 
@@ -162,7 +175,7 @@ causa e a falha volta no próximo acesso.
 | Sintoma | Diagnóstico | Ação |
 | --- | --- | --- |
 | Monitor falhou ou link fora do ar | Painel da publicação: estado e logs das últimas execuções; `curl` no health | Se o log mostrar erro do app depois de uma publicação nova: **rollback** (seção 10). Se não houver causa no código: reiniciar a publicação pelo painel e validar (seção 6) |
-| Processo encerrado sem erro no log, memória no teto | Painel de Monitoramento: memória perto de 2 GiB antes da queda | Reiniciar e aquecer. Se repetir com uso real, abrir decisão sobre a VM dedicada (1 vCPU, 4 GB, cerca de US$ 35/mês; `docs/av6/nuvem.md`, seção 6) |
+| Processo encerrado sem erro no log, memória no teto | Painel de Monitoramento: memória perto de 2 GiB antes da queda | Reiniciar e aquecer. Se repetir, aplicar a DL-12: antecipar a v1.1 (artefatos compactos em memória). A VM dedicada (1 vCPU, 4 GB, cerca de US$ 35/mês; `docs/av6/nuvem.md`, seção 6) só entra, com DL nova, se a compactação não resolver |
 | Página com "Artefato do módulo ausente" | No Shell: `ls data/analytics` e `python scripts/auditar_artefatos.py` | Restaurar os artefatos (seção 11) e **republicar**: a publicação é uma cópia congelada do projeto |
 | Lentidão acima de 3 s (RNF02) | `python scripts/medir_producao.py` de fora do Replit; painel de CPU | Comparar com a linha de base de 29/11; se persistir, decisão sobre a VM dedicada |
 | `checar_saude.py` com saída 1 só por sondagem inconclusiva | O JSON lista os caminhos em `sondagens_inconclusivas` | Rodar de novo em alguns minutos. Se continuar, tratar como possível falha do app (primeira linha) |
@@ -232,11 +245,29 @@ laboratório, com os mesmos arquivos publicados.
 
 ## 12. Custos e encerramento
 
-A Reserved VM custa cerca de US$ 15 por mês, abatidos dos créditos do plano Core do PO
-(`docs/av6/nuvem.md`, seção 6). O painel de Billing é conferido uma vez por semana, com teto
-de US$ 20 e alerta em 70% (gatilho proposto na Aula 13; a configuração no painel do Replit
-será confirmada com os prints da tarefa F). Riscos de cobrança: troca para Autoscale sem revisão,
-uso do agente de IA do Replit e a VM ligada sem uso depois da avaliação.
+**Custo real (painel de Uso, 30/11/2026, ciclo de 06/11 a 05/12/2026):**
+
+| Recurso (Radar ENEM) | Quantidade | Preço | Custo |
+| --- | --- | --- | --- |
+| VM sempre ativa (Reserved VM, 0,5 vCPU, 2 GiB) | 267,88 h | US$ 0,0208 por hora | US$ 5,57 |
+| Agent do Replit (configuração da publicação) | — | variável | US$ 1,53 |
+| Dados enviados aos visitantes | 3,36 GiB | US$ 0,05 por GiB | US$ 0,17 |
+| Armazenamento | — | — | US$ 0,00 |
+| **Total do projeto no ciclo** | | | **US$ 7,27** |
+
+Desde 19/11, cerca de US$ 0,52 por dia, ou cerca de US$ 15,6 por mês, como a estimativa
+(`docs/av6/nuvem.md`, seção 6). O plano Core do PO custa US$ 10 por mês e inclui US$ 20 de
+créditos; no ciclo, a conta gastou US$ 8,79 e restam US$ 11,21. A **recarga automática
+está desativada**: o gasto não passa dos créditos sem uma ação do PO. A conta tem também
+uma publicação Autoscale de outro projeto do PO (US$ 1,52 no ciclo), fora do escopo do
+Radar ENEM.
+
+O consumo é conferido uma vez por semana em **Uso**. O teto de US$ 20 com alerta em 70% é o
+gatilho proposto na Aula 13: nas telas de Uso e Faturamento da conta (conferidas em
+30/11/2026) não há alerta de gasto configurado; a contenção ativa é a recarga automática
+desligada. Riscos de cobrança: troca para
+Autoscale sem revisão, uso do Agent do Replit, ligar a recarga automática e a VM ligada sem
+uso depois da avaliação.
 
 A publicação fica no ar **pelo menos até a avaliação de Computação em Nuvem** (entrega em
 11/12/2026 e validação docente depois). Desligar antes faria perder a evidência de URL

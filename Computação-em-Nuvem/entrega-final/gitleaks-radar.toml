@@ -1,0 +1,12 @@
+title = "Radar ENEM: regras padrao do gitleaks + atribuicao de senha"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "atribuicao-de-senha"
+description = "Atribuicao de senha em texto, SQL, .env ou shell (PASSWORD=, senha:, ... WITH PASSWORD '...')"
+regex = '''(?i)(?:password|passwd|senha|pwd|secret)[a-z_]*\s*(?:[:=]|with\s+password)\s*['"]?([A-Za-z0-9_\-!@#$%^&*.]{6,})'''
+secretGroup = 1
+keywords = ["password","passwd","senha","pwd","secret"]
+[rules.allowlist]
+regexes = ['''(?i)(\$\{?[A-Z_]+\}?|<[^>]+>|xxx+|\*{3,}|exemplo|example|changeme|placeholder|sua_senha|SENHA_AQUI|os\.environ|getenv|st\.secrets)''']

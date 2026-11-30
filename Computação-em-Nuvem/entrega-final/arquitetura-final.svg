@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="seta" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#1f2a44"/>
+    </marker>
+    <marker id="setaCinza" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#5b6475"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="860" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#1f2a44">Radar ENEM: ambiente implantado em produção (30/11/2026)</text>
+  <text x="600" y="58" text-anchor="middle" font-size="13" fill="#3b4457">Só o que está no ar. Laboratórios e propostas ficam no quadro tracejado, à parte. Números em vermelho: pontos únicos de falha (tabela SPOF).</text>
+
+  <!-- Internet / usuário -->
+  <rect x="40" y="90" width="230" height="110" rx="10" fill="#eef3ff" stroke="#1f4fbf" stroke-width="2"/>
+  <text x="155" y="122" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2a44">Visitante</text>
+  <text x="155" y="145" text-anchor="middle" font-size="13" fill="#1f2a44">navegador, anônimo</text>
+  <text x="155" y="166" text-anchor="middle" font-size="13" fill="#1f2a44">sem login; nada gravado (R6)</text>
+  <text x="155" y="187" text-anchor="middle" font-size="12" fill="#3b4457">Internet</text>
+
+  <!-- Camada pública -->
+  <rect x="330" y="80" width="840" height="140" rx="12" fill="#fff8e8" stroke="#c98a00" stroke-width="2"/>
+  <text x="350" y="104" font-size="14" font-weight="bold" fill="#7a5200">CAMADA PÚBLICA (Replit, PaaS em nuvem pública)</text>
+  <rect x="360" y="118" width="360" height="86" rx="8" fill="#ffffff" stroke="#c98a00" stroke-width="1.5"/>
+  <text x="540" y="144" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a44">Proxy e TLS do Replit</text>
+  <text x="540" y="165" text-anchor="middle" font-size="12.5" fill="#1f2a44">radarenem-...-kirasapiens.replit.app</text>
+  <text x="540" y="186" text-anchor="middle" font-size="12.5" fill="#1f2a44">443 HTTPS e WSS; 80 responde 301</text>
+  <rect x="750" y="118" width="400" height="86" rx="8" fill="#ffffff" stroke="#c98a00" stroke-width="1.5"/>
+  <text x="950" y="144" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a44">Monitoramento e alertas do Replit</text>
+  <text x="950" y="165" text-anchor="middle" font-size="12.5" fill="#1f2a44">tempo de atividade, CPU, memória, HTTP, latência</text>
+  <text x="950" y="186" text-anchor="middle" font-size="12.5" fill="#1f2a44">e-mail ao PO quando o app cai (ligado)</text>
+
+  <line x1="270" y1="160" x2="356" y2="160" stroke="#1f2a44" stroke-width="2.5" marker-end="url(#seta)"/>
+  <text x="313" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f2a44">443</text>
+
+  <!-- Camada privada -->
+  <rect x="330" y="250" width="840" height="250" rx="12" fill="#eefaf1" stroke="#2e8b57" stroke-width="2"/>
+  <text x="566" y="276" font-size="14" font-weight="bold" fill="#1d5c39">CAMADA PRIVADA (sem acesso direto da internet)</text>
+  <rect x="360" y="290" width="470" height="190" rx="8" fill="#ffffff" stroke="#2e8b57" stroke-width="1.5"/>
+  <text x="595" y="316" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#1f2a44">Reserved VM compartilhada</text>
+  <text x="595" y="337" text-anchor="middle" font-size="12.5" fill="#1f2a44">0,5 vCPU, 2 GiB, sempre ligada, região South America</text>
+  <rect x="380" y="352" width="200" height="110" rx="6" fill="#f4f7fb" stroke="#5b6475"/>
+  <text x="480" y="376" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a44">App Streamlit</text>
+  <text x="480" y="396" text-anchor="middle" font-size="12" fill="#1f2a44">porta interna 8501</text>
+  <text x="480" y="415" text-anchor="middle" font-size="12" fill="#1f2a44">sem estado, sem banco</text>
+  <text x="480" y="434" text-anchor="middle" font-size="12" fill="#1f2a44">cache em memória</text>
+  <text x="480" y="453" text-anchor="middle" font-size="12" fill="#1f2a44">(~1,9 GiB, DL-12)</text>
+  <rect x="610" y="352" width="200" height="110" rx="6" fill="#f4f7fb" stroke="#5b6475"/>
+  <text x="710" y="376" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f2a44">data/analytics/</text>
+  <text x="710" y="396" text-anchor="middle" font-size="12" fill="#1f2a44">5 Parquet agregados</text>
+  <text x="710" y="415" text-anchor="middle" font-size="12" fill="#1f2a44">12,6 MB, só leitura</text>
+  <text x="710" y="434" text-anchor="middle" font-size="12" fill="#1f2a44">fora do Git (R1)</text>
+  <text x="710" y="453" text-anchor="middle" font-size="12" fill="#1f2a44">não baixáveis (ADR-001)</text>
+  <line x1="610" y1="407" x2="584" y2="407" stroke="#5b6475" stroke-width="2" marker-end="url(#setaCinza)"/>
+  <line x1="540" y1="204" x2="540" y2="286" stroke="#1f2a44" stroke-width="2.5" marker-end="url(#seta)"/>
+  <text x="552" y="234" font-size="12" font-weight="bold" fill="#1f2a44">8501 interna</text>
+
+  <rect x="860" y="290" width="290" height="190" rx="8" fill="#ffffff" stroke="#2e8b57" stroke-width="1.5"/>
+  <text x="1005" y="316" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2a44">Projeto privado no Replit</text>
+  <text x="1005" y="340" text-anchor="middle" font-size="12.5" fill="#1f2a44">código importado do GitHub</text>
+  <text x="1005" y="360" text-anchor="middle" font-size="12.5" fill="#1f2a44">+ artefatos enviados pelo PO</text>
+  <text x="1005" y="380" text-anchor="middle" font-size="12.5" fill="#1f2a44">auditoria por hash antes</text>
+  <text x="1005" y="400" text-anchor="middle" font-size="12.5" fill="#1f2a44">de cada publicação</text>
+  <text x="1005" y="426" text-anchor="middle" font-size="12.5" fill="#1f2a44">1 membro: o PO (admin)</text>
+  <text x="1005" y="452" text-anchor="middle" font-size="12" fill="#3b4457">Republish copia o projeto</text>
+  <text x="1005" y="470" text-anchor="middle" font-size="12" fill="#3b4457">para a VM (cerca de 3 min)</text>
+  <line x1="860" y1="407" x2="834" y2="407" stroke="#1f2a44" stroke-width="2" marker-end="url(#seta)"/>
+
+  <!-- GitHub -->
+  <rect x="40" y="540" width="520" height="150" rx="12" fill="#f3f0fb" stroke="#5b3fa8" stroke-width="2"/>
+  <text x="60" y="564" font-size="14" font-weight="bold" fill="#3b2577">GITHUB (gilas-byte/projetoAplicado3)</text>
+  <text x="60" y="588" font-size="12.5" fill="#1f2a44">Código, documentação e versões (tags v1.0 e v1.0.1)</text>
+  <text x="60" y="608" font-size="12.5" fill="#1f2a44">main protegida: PR, 1 aprovação, CI "testes", sem bypass</text>
+  <text x="60" y="628" font-size="12.5" fill="#1f2a44">Actions: CI a cada PR; monitor a cada 3 h (GET no link público,</text>
+  <text x="60" y="648" font-size="12.5" fill="#1f2a44">health, página e 25 sondagens dos artefatos; e-mail se falhar)</text>
+  <text x="60" y="672" font-size="12" fill="#3b4457">Sem segredos: o app e o monitor não usam credenciais</text>
+  <path d="M 440 540 L 440 521 L 960 521 L 960 486" fill="none" stroke="#5b3fa8" stroke-width="2" stroke-dasharray="7,4" marker-end="url(#seta)"/>
+  <text x="600" y="516" font-size="11.5" font-weight="bold" fill="#3b2577">código: importação e git pull pelo PO</text>
+  <line x1="1110" y1="540" x2="1110" y2="486" stroke="#5b6475" stroke-width="2" stroke-dasharray="7,4" marker-end="url(#setaCinza)"/>
+  <text x="1104" y="530" text-anchor="end" font-size="11.5" font-weight="bold" fill="#333a48">artefatos (envio manual)</text>
+  <path d="M 300 540 C 300 300 260 210 330 190" fill="none" stroke="#5b3fa8" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="196" y="300" font-size="12" fill="#3b2577">monitor: GET 443</text>
+  <text x="196" y="316" font-size="12" fill="#3b2577">a cada 3 h</text>
+
+  <!-- Computador da equipe -->
+  <rect x="600" y="540" width="570" height="150" rx="12" fill="#f6f6f6" stroke="#5b6475" stroke-width="2"/>
+  <text x="620" y="564" font-size="14" font-weight="bold" fill="#333a48">COMPUTADORES DA EQUIPE (fora da nuvem)</text>
+  <text x="620" y="588" font-size="12.5" fill="#1f2a44">RAW: microdados do INEP (7,5 GB), com hash</text>
+  <text x="620" y="608" font-size="12.5" fill="#1f2a44">TRUSTED: Parquet por edição (374 MB)</text>
+  <text x="620" y="628" font-size="12.5" fill="#1f2a44">ETL (DuckDB) gera os 5 artefatos da ANALYTICS</text>
+  <text x="620" y="648" font-size="12.5" fill="#1f2a44">cópia de referência dos artefatos no computador do PO</text>
+  <text x="620" y="672" font-size="12" fill="#3b4457">envio manual ao projeto do Replit, nunca ao Git</text>
+
+  <!-- SPOF markers -->
+  <g font-size="13" font-weight="bold" fill="#ffffff">
+    <circle cx="824" cy="300" r="13" fill="#c62828"/><text x="824" y="305" text-anchor="middle">1</text>
+    <circle cx="1150" cy="80" r="13" fill="#c62828"/><text x="1150" y="85" text-anchor="middle">2</text>
+    <circle cx="1145" cy="296" r="13" fill="#c62828"/><text x="1145" y="301" text-anchor="middle">3</text>
+    <circle cx="805" cy="358" r="13" fill="#c62828"/><text x="805" y="363" text-anchor="middle">4</text>
+    <circle cx="545" cy="548" r="13" fill="#c62828"/><text x="545" y="553" text-anchor="middle">5</text>
+    <circle cx="575" cy="358" r="13" fill="#c62828"/><text x="575" y="363" text-anchor="middle">6</text>
+  </g>
+
+  <!-- Laboratório / proposta -->
+  <rect x="40" y="720" width="1130" height="120" rx="12" fill="#ffffff" stroke="#8a8f99" stroke-width="2" stroke-dasharray="9,6"/>
+  <text x="60" y="746" font-size="14" font-weight="bold" fill="#5b6475">LABORATÓRIO OU PROPOSTA (NÃO IMPLANTADO EM PRODUÇÃO)</text>
+  <text x="60" y="770" font-size="12.5" fill="#3b4457">Contêiner Docker e runbook do contêiner (Aulas 5 e 7)  |  Backup e versionamento em armazenamento de objetos (Aula 8)</text>
+  <text x="60" y="792" font-size="12.5" fill="#3b4457">PostgreSQL com volume e papel só de leitura (Aula 9)  |  Rede em camadas, DMZ e banco isolado (Aula 11)</text>
+  <text x="60" y="814" font-size="12.5" fill="#3b4457">Proxy Nginx com cabeçalhos de segurança, teste de carga e incidente simulado (Aulas 12 e 13)  |  Object Storage do Replit</text>
+</svg>

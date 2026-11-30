@@ -20,6 +20,9 @@ apagada: quando muda, a entrada antiga recebe "substituída por DL-xx".
 | [DL-07](#dl-07--corte-do-módulo-rede-de-ensino-e-prazo-do-relatório-final-em-1911) | 08/11/2026 | Corte do módulo Rede de ensino e prazo do relatório final em 19/11 | Samuel (PO) | Aceita |
 | [DL-08](#dl-08--replit-como-hospedagem-definitiva-e-publicação-beta) | 16/11/2026 | Replit como hospedagem definitiva e publicação beta | Samuel (PO) | Aceita |
 | [DL-09](#dl-09--servidor-de-arquivos-estáticos-só-para-as-fontes) | 16/11/2026 | Servidor de arquivos estáticos só para as fontes | Guilherme Anselmo (front); registro do PO | Aceita |
+| [DL-10](#dl-10--pente-fino-da-av6-feito-pelo-po-e-identidade-visual) | 24/11/2026 | Pente fino da AV6 feito pelo PO e identidade visual | Samuel (PO) | Aceita |
+| [DL-11](#dl-11--publicação-no-ar-até-a-avaliação-de-computação-em-nuvem) | 30/11/2026 | Publicação no ar até a avaliação de Computação em Nuvem | Samuel (PO) | Aceita |
+| [DL-12](#dl-12--memória-da-produção-perto-do-limite-manter-a-v101-e-compactar-na-v11) | 30/11/2026 | Memória da produção perto do limite: manter a v1.0.1 e compactar na v1.1 | Samuel (PO) | Aceita |
 
 ---
 
@@ -697,3 +700,64 @@ apagada: quando muda, a entrada antiga recebe "substituída por DL-xx".
      tempo medido de republicação, cerca de 3 min (24/11/2026).
 - **Evidência:** PR #38, PR do pente fino, `docs/qa/relatorio-qa-av6.md`,
   `docs/privacidade.md` (revisão do ADR-001), `.github/workflows/qualidade.yml`.
+
+## DL-11 — Publicação no ar até a avaliação de Computação em Nuvem
+
+- **Data:** 30/11/2026
+- **Responsável:** Samuel Silva de Rezende (Product Owner, dono da conta do Replit)
+- **Situação:** aceita; substitui o item "depois da banca, decidir entre manter ou
+  desligar" de `docs/av6/nuvem.md`, seção 6
+- **Contexto:** em 26/11/2026, a disciplina de Computação em Nuvem publicou o Checklist
+  Unificado de Entrega Final (issue #43, seção 1). A entrega é um PDF único até
+  11/12/2026, e a conferência final exige a URL pública e o health check **ativos durante
+  a avaliação docente**, que acontece depois dessa data. Desligar a publicação logo depois
+  da banca do Projeto Aplicado (01/12/2026) faria perder os itens 13 e 18 e a conferência
+  final.
+- **Decisão:**
+  1. A publicação no Replit (Reserved VM compartilhada, 0,5 vCPU e 2 GiB, região South
+     America) fica no ar **pelo menos até o fim da avaliação de Computação em Nuvem**. O
+     desligamento só acontece depois da nota publicada, e é registrado numa DL nova.
+  2. O monitor externo (`.github/workflows/monitor-producao.yml`) e os alertas nativos do
+     Replit (e-mail de tempo de atividade e alertas de monitoramento, ligados) continuam
+     ativos durante todo o período.
+  3. Nenhuma republicação até a avaliação, salvo correção de incidente. Toda republicação
+     segue o `RUNBOOK.md`, seção 10.
+- **Custo:** medido no painel de Uso em 30/11/2026 (ciclo de 06/11 a 05/12): o Radar ENEM
+  custou US$ 7,27 no ciclo (US$ 5,57 de VM sempre ativa, 267,9 h a US$ 0,0208 por hora; US$ 1,53
+  do Agent; US$ 0,17 de tráfego, 3,36 GiB), cerca de US$ 0,52 por dia desde 19/11, ou
+  cerca de US$ 15,6 por mês. Fica dentro dos US$ 20 de créditos mensais do plano Core do
+  PO, com a recarga automática desativada (sem cobrança além dos créditos sem ação do
+  PO).
+- **Evidência:** `docs/deploy/evidencias/painel-2026-11-30/` (prints 01, 07 a 09),
+  `RUNBOOK.md`, seções 8 e 12.
+
+## DL-12 — Memória da produção perto do limite: manter a v1.0.1 e compactar na v1.1
+
+- **Data:** 30/11/2026
+- **Responsável:** Samuel Silva de Rezende (Product Owner)
+- **Situação:** aceita
+- **Contexto:** o painel de Monitoramento do Replit, conferido em 30/11/2026 às 14:50,
+  mostra a memória da publicação em cerca de 1.890 MiB, de 2 GiB (cerca de 92%), estável
+  e sem crescimento desde as 10:15, quando a medição da tarefa F abriu todas as páginas.
+  A CPU fica em torno de 8%, com picos de 110% e 55% na partida a frio. Na beta, com
+  `st.cache_data`, o pico documentado era de 838 MiB (41%). A causa provável é a troca
+  feita no pente fino (DL-10): o `st.cache_resource` com `congelar()` guarda os artefatos
+  como tuplas de objetos Python, compartilhadas entre as sessões, e o artefato territorial
+  tem cerca de 2,2 milhões de linhas. A melhoria trocou CPU por clique (−45% no tempo até
+  o resultado, `docs/deploy/replit.md`) por memória fixa.
+- **Decisão:**
+  1. **Manter a v1.0.1 no ar para a banca (01/12/2026).** A memória está estável, sem
+     vazamento, e republicar na véspera traria mais risco que o problema. Antes da banca,
+     o app é aberto uma vez (aquecimento, `RUNBOOK.md`, seção 4), e a apresentação leva
+     capturas como plano B.
+  2. **Na v1.1, compactar a representação dos artefatos em memória** (vetores numéricos
+     só de leitura no lugar de tuplas de objetos), com medição de memória antes e depois
+     no mesmo painel.
+  3. **Não trocar para a VM dedicada (1 vCPU e 4 GB, cerca de US$ 35 por mês)** enquanto a
+     compactação não for testada: ela resolveria pela força, mas mais que dobraria o
+     custo de um app com acesso esporádico.
+  4. **Gatilho de ação:** se o painel mostrar reinício por falta de memória (OOM) ou o
+     monitor falhar por indisponibilidade, aplicar o `RUNBOOK.md`, seção 9, e antecipar a
+     v1.1.
+- **Evidência:** `docs/deploy/evidencias/painel-2026-11-30/06-monitoramento-cpu-memoria-6h.jpg`,
+  `docs/deploy/replit.md` (antes × depois), `app/ui.py` (`congelar`).

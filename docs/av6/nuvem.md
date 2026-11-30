@@ -135,15 +135,23 @@ estimativa de 600 MB da DL-06.
 - Conferir o consumo no painel de Billing do Replit uma vez por semana até a banca.
 - Agente de IA do Replit só para configurar a publicação, com prompt fechado da equipe e
   sem alterar código do produto (DL-08, item 4); conferir os créditos antes e depois.
-- Depois da banca (01/12/2026), decidir entre manter o link (extensão) ou desligar a
-  publicação; o registro vai para uma DL nova.
+- A publicação fica no ar pelo menos até o fim da avaliação de Computação em Nuvem
+  (DL-11, 30/11/2026). O desligamento depois disso vai para uma DL nova.
+
+**Custo real (atualização de 30/11/2026).** O painel de Uso do Replit confirmou a
+estimativa: no ciclo de 06/11 a 05/12/2026, o Radar ENEM custou US$ 7,27 (US$ 5,57 de VM
+sempre ativa, 267,9 h; US$ 1,53 do Agent; US$ 0,17 de tráfego), cerca de US$ 0,52 por dia
+desde 19/11, ou cerca de US$ 15,6 por mês, dentro dos US$ 20 de créditos do plano Core
+(US$ 10 por mês), com a recarga automática desativada. Detalhes e prints em `RUNBOOK.md`,
+seção 12, e em `docs/deploy/evidencias/painel-2026-11-30/`.
 
 ## 7. Operação: monitoramento, incidentes, backup e rollback
 
 **Monitoramento (RNF05).**
 - Painel da publicação no Replit: estado, logs e uso de CPU e memória.
-- Monitoramento do app oferecido pelo Replit ao publicar (opção "Enable app monitoring",
-  disponível no plano Core), quando aparecer para o tipo de publicação escolhido.
+- Monitoramento e alertas nativos do Replit: e-mail de tempo de atividade e "Alertas de
+  monitoramento" ligados na configuração da publicação (conferidos em 30/11/2026, print 02
+  de `docs/deploy/evidencias/painel-2026-11-30/`).
 - Monitor externo de disponibilidade e de privacidade: o workflow
   `.github/workflows/monitor-producao.yml` roda `scripts/checar_saude.py` contra o link
   público a cada 3 horas, de fora do Replit (GitHub Actions), e falha se o app não
@@ -197,7 +205,7 @@ Engenharia de Dados e MLOps), aplicado ao Radar ENEM:
 | Dados publicados conferidos antes de publicar | Atendido | `auditar_artefatos.py` e `_manifesto_publicacao.json` |
 | Dados pessoais e acesso mínimo documentados | Atendido | `docs/privacidade.md`; projeto privado |
 | Persistência fora do disco efêmero | Não se aplica | O app não grava nada |
-| Backup e restauração testados | Parcial | Cópia dos artefatos e hashes; teste de restauração na publicação beta |
-| Métricas de disponibilidade, erro, latência e custo acompanhadas | Em andamento | Seção 7; medições em `docs/deploy/medicoes/` |
+| Backup e restauração testados | Atendido | Cópia dos artefatos e hashes (`docs/deploy/artefatos.sha256`); restauração com conferência de hash testada na Aula 8 (`Computação-em-Nuvem/aula08-armazenamento/evidencias/02-backup-restauracao.txt`); procedimento em `RUNBOOK.md`, seção 11 |
+| Métricas de disponibilidade, erro, latência e custo acompanhadas | Atendido | Seção 7; monitor externo; painel do Replit e custo real em `RUNBOOK.md`, seções 7 e 12; medições em `docs/deploy/medicoes/` |
 | Documentação de arquitetura, responsáveis, fontes e limites | Atendido | Este documento, DL-06, relatório da AV3 |
 | Modelo de ML com monitoramento e rollback | Não se aplica | O produto não usa modelo de ML (`docs/av6/disciplinas.md`) |
