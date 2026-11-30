@@ -28,6 +28,8 @@ republicada em 24/11/2026 com a identidade visual nova (PR #38). QA, segurança 
 otimização da AV6 em [`docs/qa/relatorio-qa-av6.md`](docs/qa/relatorio-qa-av6.md).
 Decisão em [`docs/decisoes/README.md`](docs/decisoes/README.md) (DL-06 e DL-08);
 procedimento e medições em [`docs/deploy/replit.md`](docs/deploy/replit.md).
+Operação da produção (health check, logs, alerta, incidentes, rollback e backup) em
+[`RUNBOOK.md`](RUNBOOK.md).
 
 ---
 
