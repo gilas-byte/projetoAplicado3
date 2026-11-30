@@ -143,7 +143,7 @@ Larguras: 6,34,14,46
 | 1 | Profiling, contrato e dicionário | Atendido | Quatro edições caracterizadas; contrato de 76 colunas gerado de uma fonte única |
 | 2 | Benchmark e justificativa da stack | Atendido | Cinco motores e quatro codecs medidos; a decisão mudou em relação ao Plano (DuckDB em vez de Polars) |
 | 3 | Pipeline offline reprodutível | Atendido | RAW, TRUSTED e ANALYTICS com escrita atômica, funil, manifestos e barreira de publicação |
-| 4 | Volumetria e desempenho | Atendido | Redução de 95,0%; pipeline em 112,3 s; consultas p95 até 416 ms no Shell do Replit |
+| 4 | Volumetria e desempenho | Atendido | Redução de 95,0%; pipeline em 112,3 s; consultas p95 até 416 ms na nuvem |
 | 5 | Motor estatístico testado; inferência só quando pertinente | Atendido | Medidas exatas, decisão justificada de não usar testes de hipótese e quatro análises com dados reais |
 | 6 | Módulos autorais | Atendido em parte | Três de quatro módulos; o mínimo de um por integrante foi cumprido e o corte foi registrado |
 | 7 | Interface responsiva e acessível | Atendido | Duas visões, dois temas, celular e auditoria WCAG sem violações; falta o teste com usuários |

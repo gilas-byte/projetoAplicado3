@@ -355,7 +355,13 @@ Plano de Trabalho, com Pull Request revisado. Criar commits depois disso só par
 novo critério produziria uma rastreabilidade artificial, que não corresponde ao modo como o
 produto foi feito.
 
-As duas disciplinas compartilham o projeto e têm calendários e critérios próprios. A DL-07 (08/11/2026) registra que a disciplina de Engenharia de Dados fixou o relatório final para 19/11/2026, e não para a data do AVA (24/11/2026), o que levou a equipe a refazer o cronograma e cortar um módulo. Sugestão para os próximos projetos integradores: definir no início do semestre um conjunto comum de critérios e datas (forma de rastrear a contribuição individual, artefatos obrigatórios e prazos).
+A situação reflete um **problema de padronização das entregas entre os docentes das
+diferentes disciplinas que compartilham o mesmo projeto**. Não é o primeiro caso: a DL-07
+(08/11/2026) registra que a disciplina de Engenharia de Dados fixou o relatório final para
+19/11/2026, e não para a data do AVA (24/11/2026), o que obrigou a equipe a refazer o
+cronograma e cortar um módulo. Para os próximos projetos integradores, a sugestão é combinar
+entre os docentes, no início do semestre, um conjunto comum de critérios e datas: forma de
+rastrear a contribuição individual, artefatos obrigatórios e prazos.
 
 A **proteção da branch `main`** proposta no Desafio 1.3 (PR obrigatório, 1 aprovação e CI)
 transforma essa regra combinada em regra imposta pelo GitHub.
@@ -369,9 +375,9 @@ transforma essa regra combinada em regra imposta pelo GitHub.
 | 5 | `a0e90a9`, `7b48daf` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
 | 7 | `542f6f2`, `8ea20c4` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
 | 8 | `96aa167` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
-| 9 | `5346868` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
-| 11 | `6855531` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
-| 12 | `851aba9` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
+| 9 | `5e2355b` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
+| 11 | `da9a244` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
+| 12 | `40293b3` | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
 | 13 | commits desta aula no mesmo PR | Vinicius_joacir | PR que substitui o #41 (aprovação pendente) |
 
 O PR #41 recebeu de `kiraabin` um pedido de alterações em 29/11/2026.

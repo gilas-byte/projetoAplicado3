@@ -180,7 +180,9 @@ indisponibilidade, alerta simples, relatório mensal estimado de custos e a resp
 
 - **Métricas:** painel de monitoramento do Replit, com pico de 838 MiB (41% de 2 GB) e
   CPU média de 16% (`docs/deploy/replit.md`).
-- **Tempo de resposta:** p95 de 70 a 416 ms no ambiente publicado (`scripts/medir_desempenho.py`).
+- **Tempo de resposta:** p95 de 70 a 416 ms nas funções analíticas, medido no Shell do Replit
+  (`docs/deploy/medicoes/replit-2026-11-19.json`, 4 CPUs visíveis); o tempo pela URL pública vem
+  da medição externa (tarefa B da issue #43).
 - **Indisponibilidade e alerta:** o workflow `monitor-producao.yml` checa o link a cada 3
   horas, inclusive se algum artefato pode ser baixado, e o GitHub avisa por e-mail quando
   falha.
