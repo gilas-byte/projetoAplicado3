@@ -83,6 +83,10 @@ Depois de cada publicação ou reinício, **aqueça o app**: abra uma vez as qua
 primeira abertura do Recorte territorial carrega 2,2 milhões de linhas; na medição de
 29/11/2026 pelo link público, levou 18 s (`docs/deploy/medicoes/producao-antes-2026-11-29.json`).
 
+Exceção: quando a publicação for medida com `scripts/medir_producao.py`, não aquecer antes
+da medição. A linha de base de 29/11 foi tirada com o cache frio, e a comparação só vale
+nas mesmas condições.
+
 ## 5. Portas e fluxos
 
 | Origem | Destino | Porta | Situação |
@@ -184,13 +188,21 @@ com revisão e CI.
 3. Parar e iniciar de novo o *Run* e conferir a mudança no editor.
 4. *Republish* com a mesma configuração (Reserved VM compartilhada, monitoramento ligado,
    análises de visitantes e widget de feedback desligados).
-5. Validar: seção 6, aquecimento das quatro páginas e execução manual do monitor.
-6. Registrar a republicação em `docs/deploy/replit.md` (data, commit e resultado da checagem).
+5. Validar: seção 6, aquecimento das quatro páginas (salvo a exceção da seção 4) e execução
+   manual do monitor. Conferir também `git log -3` no Replit: a publicação cria sozinha um
+   commit "Published your App" e pode acrescentar pacotes Nix ao `.replit` (aconteceu em
+   29/11/2026, commit `71751ae`). Não reverter no Replit; se o `.replit` mudou, sincronizar
+   por PR.
+6. Registrar a republicação em `docs/deploy/replit.md`: data, ID do build, commit publicado,
+   commit automático do Replit (e se ele mudou algum arquivo) e resultado da checagem.
 
 **Nunca** fazer push nem "Sincronizar alterações" a partir do Replit.
 
-**Rollback:** no Shell, `git checkout <tag anterior>` (por exemplo, `v1.0`), auditoria e
-*Republish*. O commit em produção aparece no rodapé do app. Os artefatos não mudam entre
+**Rollback:** no Shell, `git checkout <tag anterior>` (por exemplo, `v1.0`; com
+`DANGEROUSLY_ALLOW_GIT=1` e a branch de backup do passo 1), auditoria e *Republish*. A
+auditoria é obrigatória: o rodapé mostra o commit gravado no manifesto
+(`versao_codigo_git`) por `auditar_artefatos.py`, e sem ela continuaria mostrando o commit
+anterior ao rollback. Os artefatos não mudam entre
 `v1.0` e `v1.0.1`, então o rollback de código não exige trocar dados.
 
 Tempo medido de republicação: cerca de 3 min do clique ao app no ar (24/11/2026).
@@ -222,7 +234,8 @@ laboratório, com os mesmos arquivos publicados.
 
 A Reserved VM custa cerca de US$ 15 por mês, abatidos dos créditos do plano Core do PO
 (`docs/av6/nuvem.md`, seção 6). O painel de Billing é conferido uma vez por semana, com teto
-de US$ 20 e alerta em 70% (Aula 13). Riscos de cobrança: troca para Autoscale sem revisão,
+de US$ 20 e alerta em 70% (gatilho proposto na Aula 13; a configuração no painel do Replit
+será confirmada com os prints da tarefa F). Riscos de cobrança: troca para Autoscale sem revisão,
 uso do agente de IA do Replit e a VM ligada sem uso depois da avaliação.
 
 A publicação fica no ar **pelo menos até a avaliação de Computação em Nuvem** (entrega em
