@@ -1,0 +1,196 @@
+{
+  "url": "https://radarenem-projetoaplicado3-kirasapiens.replit.app",
+  "rotulo": "depois",
+  "medido_em_utc": "2026-11-30T13:14:47+00:00",
+  "ambiente": {
+    "origem": "computador da equipe, fora do Replit",
+    "sistema": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpus": 8,
+    "python": "3.12.3",
+    "playwright": "1.60.0",
+    "navegador": "Chromium 148.0.7778.96"
+  },
+  "consultas": {
+    "territorial": {
+      "descricao": "Recorte territorial (consulta representativa, item 9)",
+      "entrada": {
+        "edicao": 2022,
+        "area": "Matemática",
+        "nota": 650.0,
+        "uf": "SC"
+      },
+      "esperado": "81,4%",
+      "primeira_execucao": {
+        "carga_ms": 13332.1,
+        "resultado_ms": 1139.2,
+        "completo_ms": 11741.5
+      },
+      "seguintes": {
+        "carga": {
+          "execucoes": 4,
+          "p50_ms": 4274.7,
+          "p95_ms": 5144.8,
+          "max_ms": 5144.8
+        },
+        "resultado": {
+          "execucoes": 4,
+          "p50_ms": 1005.1,
+          "p95_ms": 1012.7,
+          "max_ms": 1012.7
+        },
+        "completo": {
+          "execucoes": 4,
+          "p50_ms": 1312.2,
+          "p95_ms": 1374.2,
+          "max_ms": 1374.2
+        }
+      },
+      "falhas": 0,
+      "todas_conferem": true,
+      "execucoes": [
+        {
+          "execucao": 1,
+          "inicio_utc": "2026-11-30T13:14:48+00:00",
+          "carga_ms": 13332.1,
+          "resultado_ms": 1139.2,
+          "completo_ms": 11741.5,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f)."
+        },
+        {
+          "execucao": 2,
+          "inicio_utc": "2026-11-30T13:15:19+00:00",
+          "carga_ms": 4218.8,
+          "resultado_ms": 1005.1,
+          "completo_ms": 1374.2,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f)."
+        },
+        {
+          "execucao": 3,
+          "inicio_utc": "2026-11-30T13:15:33+00:00",
+          "carga_ms": 4183.2,
+          "resultado_ms": 1012.7,
+          "completo_ms": 1312.2,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f)."
+        },
+        {
+          "execucao": 4,
+          "inicio_utc": "2026-11-30T13:15:48+00:00",
+          "carga_ms": 4274.7,
+          "resultado_ms": 945.8,
+          "completo_ms": 1213.3,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f)."
+        },
+        {
+          "execucao": 5,
+          "inicio_utc": "2026-11-30T13:16:02+00:00",
+          "carga_ms": 5144.8,
+          "resultado_ms": 986.7,
+          "completo_ms": 1232.4,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f).",
+          "captura": "docs/deploy/medicoes/producao-depois-2026-11-30-territorial.png"
+        }
+      ]
+    },
+    "inicio": {
+      "descricao": "Página inicial (consulta de controle)",
+      "entrada": {
+        "edicao": 2022,
+        "area": "Matemática",
+        "nota": 650.0
+      },
+      "esperado": "81,4%",
+      "primeira_execucao": {
+        "carga_ms": 5230,
+        "resultado_ms": 726.2,
+        "completo_ms": 768.4
+      },
+      "seguintes": {
+        "carga": {
+          "execucoes": 4,
+          "p50_ms": 4376.5,
+          "p95_ms": 4849.4,
+          "max_ms": 4849.4
+        },
+        "resultado": {
+          "execucoes": 4,
+          "p50_ms": 338.3,
+          "p95_ms": 340.6,
+          "max_ms": 340.6
+        },
+        "completo": {
+          "execucoes": 4,
+          "p50_ms": 425.3,
+          "p95_ms": 451,
+          "max_ms": 451
+        }
+      },
+      "falhas": 0,
+      "todas_conferem": true,
+      "execucoes": [
+        {
+          "execucao": 1,
+          "inicio_utc": "2026-11-30T13:16:17+00:00",
+          "carga_ms": 5230,
+          "resultado_ms": 726.2,
+          "completo_ms": 768.4,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f)."
+        },
+        {
+          "execucao": 2,
+          "inicio_utc": "2026-11-30T13:16:29+00:00",
+          "carga_ms": 4849.4,
+          "resultado_ms": 305.7,
+          "completo_ms": 451,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f)."
+        },
+        {
+          "execucao": 3,
+          "inicio_utc": "2026-11-30T13:16:40+00:00",
+          "carga_ms": 4167.4,
+          "resultado_ms": 338.3,
+          "completo_ms": 376,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f)."
+        },
+        {
+          "execucao": 4,
+          "inicio_utc": "2026-11-30T13:16:50+00:00",
+          "carga_ms": 4376.5,
+          "resultado_ms": 303,
+          "completo_ms": 425.3,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f)."
+        },
+        {
+          "execucao": 5,
+          "inicio_utc": "2026-11-30T13:17:00+00:00",
+          "carga_ms": 3947.2,
+          "resultado_ms": 340.6,
+          "completo_ms": 357.4,
+          "valor_exibido": "81,4",
+          "confere": true,
+          "rodape": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f).",
+          "captura": "docs/deploy/medicoes/producao-depois-2026-11-30-inicio.png"
+        }
+      ]
+    }
+  },
+  "versao_no_ar": "Fonte: Microdados do ENEM 2019 a 2022, INEP, processados pela equipe Radar ENEM. Dados agregados conferidos em 30/11/2026 (código c212a7f).",
+  "terminado_em_utc": "2026-11-30T13:17:10+00:00"
+}

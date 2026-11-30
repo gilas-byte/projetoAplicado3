@@ -171,6 +171,78 @@ Duas ressalvas para ler os números:
    O rodapé do app mostra o commit dos dados (`94f6a36`), que é o
    merge local feito pelo Replit ao importar a `main`.
 
+## Republicações de 30/11/2026
+
+| Hora (Brasília) | Build | Código | Conferência |
+| --- | --- | --- | --- |
+| 00:36 | `670fea32` | `c93ba9b` (pente fino do PR #39, tag `v1.0`, e medição do PR #45) | `checar_saude.py`: saúde 20 de 20 e nenhum artefato exposto. Houve dois builds manuais (00:28 e 00:36); vale o segundo. O Replit acrescentou pacotes Nix ao `.replit` no commit automático `71751ae` (autor "Deployment") |
+| 09:53 a 09:56 | `ae45ab86` | `c212a7f` (merge do PR #46, v1.0.1) | Commit automático `b86721c` ("Published your App") sem diferença contra `c212a7f`, inclusive no `.replit`. Manifesto auditado às 09:46 com `versao_codigo_git` = `c212a7f`. Logs sem erro nem falta de memória (as 42 falhas de health são da inicialização). `checar_saude.py --vezes 20` às 10:05: saída 0, saúde e página 20 de 20, `privacidade: protegido` |
+
+Depois da segunda republicação, o monitor foi disparado à mão às 10:17
+([execução 46426945669](https://github.com/gilas-byte/projetoAplicado3/actions/runs/46426945669)):
+sucesso, `/_stcore/health` com p50 de 616 ms, página inicial com p50 de 679 ms, nenhum
+artefato exposto e nenhuma sondagem inconclusiva. Os agendamentos não tinham rodado desde
+as 23:45 de 29/11.
+
+## Antes x depois pelo navegador (issue #43, tarefas B e F)
+
+Medição de fora do Replit, pelo link público, com `scripts/medir_producao.py` (Playwright
+1.60, Chromium 148), na mesma máquina e na mesma rede, 5 execuções por consulta, cada uma
+numa sessão nova. Consulta representativa (item 9 do checklist): Recorte territorial,
+Matemática, edição 2022, nota 650, UF SC. Controle: página Início com a mesma nota. As 20
+execuções mostraram o valor esperado (Brasil 81,4%) e nenhuma falhou.
+
+- **Antes:** 29/11/2026, 23:17 (Brasília), produção com o código do PR #38 (rodapé
+  `f2d6a92`), artefatos com `st.cache_data`. Arquivo
+  [`producao-antes-2026-11-29.json`](medicoes/producao-antes-2026-11-29.json).
+- **Depois:** 30/11/2026, 10:14 (Brasília), v1.0.1 (rodapé `c212a7f`), artefatos com
+  `st.cache_resource` (PR #39) e o cache do territorial frio. Arquivo
+  [`producao-depois-2026-11-30.json`](medicoes/producao-depois-2026-11-30.json).
+
+Tempos em segundos. "Seguintes" são as execuções 2 a 5 (p50 / p95; com 4 execuções, o p95
+é o maior valor).
+
+| Consulta | Medida | Antes | Depois | Variação (p50) |
+| --- | --- | --- | --- | --- |
+| Territorial | Primeira abertura (carga) | 18,0 | 13,3 | −26% |
+| Territorial | Primeira execução: clique até o resultado | 2,15 | 1,14 | −47% |
+| Territorial | Primeira execução: clique até a página completa | 5,4 | 11,7 | não comparável (ver nota) |
+| Territorial | Seguintes: carga | 3,24 / 3,57 | 4,27 / 5,14 | +32% |
+| Territorial | Seguintes: clique até o resultado | 1,82 / 1,84 | 1,01 / 1,01 | −45% |
+| Territorial | Seguintes: clique até a página completa | 4,06 / 4,15 | 1,31 / 1,37 | não comparável (ver nota) |
+| Início | Seguintes: carga | 2,09 / 2,19 | 4,38 / 4,85 | +110% |
+| Início | Seguintes: clique até o resultado | 0,51 / 0,59 | 0,34 / 0,34 | −34% |
+| Início | Seguintes: clique até a página completa | 1,92 / 2,00 | 0,43 / 0,45 | não comparável (ver nota) |
+
+**Limitações.** As duas medições foram feitas em horários diferentes (antes às 23h, depois
+às 10h), e a rede do computador da equipe não foi medida nos dois horários. O monitor, que
+mede sempre da mesma origem (GitHub Actions), não mostra servidor mais lento no "depois"
+(health com p50 de 616 ms às 10:17 de 30/11, contra 722 ms às 23:45 de 29/11).
+
+**"Página completa" não é comparável.** Cada execução abre uma sessão nova do navegador,
+como numa primeira visita. O componente de gráficos do Streamlit (4,7 MB) só é baixado
+depois do clique, e o servidor entrega os arquivos sem compressão. O script considera a
+página pronta depois de 1 s sem mudança no conteúdo. No "depois", ele encerrou antes de o
+gráfico ser desenhado: as capturas mostram o espaço reservado no lugar da barra. No
+"antes", o gráfico entrou na conta. Conferido em navegador comum em 30/11 às 10:41: os
+gráficos são desenhados normalmente em produção.
+
+**Ganho comparável:** do clique até o resultado, o territorial caiu de 1,82 s para 1,01 s
+(−45%; na primeira execução, de 2,15 s para 1,14 s), e a página inicial, de 0,51 s para
+0,34 s (−34%), na mesma máquina e no mesmo custo. É o efeito do `st.cache_resource`, que
+deixou de copiar o artefato (até 37 MB) a cada execução.
+
+**Hipóteses para as pioras.** A carga mais lenta e a primeira consulta do territorial
+(11,7 s até a página completa, com o resultado em 1,1 s) incluem o download do front-end
+sem compressão, cerca de 9 MB numa primeira visita, pela rede do cliente. Na primeira
+consulta pode ter contado também o processo novo: ele nasceu às 09:56, e aquela foi a
+primeira requisição dele. O código da v1.0.1 não acrescentou trabalho na abertura da
+página.
+
+**Para a v1.1:** (1) o `medir_producao.py` deve esperar os gráficos desenhados
+(`.js-plotly-plot .main-svg`) antes de marcar "completo"; (2) avaliar compressão dos
+arquivos estáticos, o que reduziria a primeira visita.
+
 ## Checklist de privacidade antes de divulgar o link
 
 Conferido na beta em 18 e 19/11/2026:
