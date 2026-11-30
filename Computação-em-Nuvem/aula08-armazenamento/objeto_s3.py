@@ -2,10 +2,12 @@
 
 Uso:  python objeto_s3.py BACKUP_V1 BACKUP_V2
 Precisa do boto3 e de um S3 em http://127.0.0.1:4566 (docker run -p 127.0.0.1:4566:4566 floci/floci).
-As credenciais abaixo sao as ficticias aceitas pelo emulador, nao contas reais.
+S3_LAB_ACCESS_KEY e S3_LAB_SECRET_KEY definem as credenciais. O padrao "test" e o valor
+publico e ficticio aceito pelo emulador, nao uma conta real.
 """
 
 import hashlib
+import os
 import sys
 from pathlib import Path
 
@@ -13,7 +15,8 @@ import boto3
 from botocore.exceptions import ClientError
 
 s3 = boto3.client("s3", endpoint_url="http://127.0.0.1:4566", region_name="us-east-1",
-                  aws_access_key_id="test", aws_secret_access_key="test")
+                  aws_access_key_id=os.environ.get("S3_LAB_ACCESS_KEY", "test"),
+                  aws_secret_access_key=os.environ.get("S3_LAB_SECRET_KEY", "test"))
 BUCKET, CHAVE = "radar-enem-backups", "backups/artefatos.tar.gz"
 
 

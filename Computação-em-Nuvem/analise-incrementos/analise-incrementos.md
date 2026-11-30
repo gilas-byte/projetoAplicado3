@@ -96,7 +96,7 @@ URL pública com evidências e custo inicial, comparando VM, PaaS e serverless.
 
 **Evidências:**
 
-- publicação beta no Replit em 19/11/2026 (tag `v1.0-beta`) e versão final em 24/11 (`v1.0`);
+- publicação beta no Replit em 19/11/2026 (tag `v1.0-beta`) e versão final em 24/11 (`v1.0`; o último registro de publicação no repositório é o do PR #38 (24/11/2026, 10:59), anterior à tag);
 - URL pública: <https://radarenem-projetoaplicado3-kirasapiens.replit.app>;
 - processo de deploy passo a passo em `docs/deploy/replit.md`, com prompts fechados para o
   agente do Replit;

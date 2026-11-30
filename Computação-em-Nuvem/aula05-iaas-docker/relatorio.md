@@ -12,4 +12,8 @@ porta 8080 do servidor (`-p 8080:8501`) e publicada pela aba Ports. Os dados agr
 foram montados como volume somente leitura e não fazem parte da imagem nem do
 repositório.
 
+Exceção temporária: nesta execução de 29/11/2026, os artefatos de dados foram enviados ao
+codespace e a porta 8080 foi publicada pela aba Ports para registrar a evidência. Nas
+próximas execuções a porta fica privada.
+
 Repositório: https://github.com/gilas-byte/projetoAplicado3/tree/atividades-computacao-em-nuvem

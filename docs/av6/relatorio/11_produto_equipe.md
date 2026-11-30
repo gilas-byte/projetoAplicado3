@@ -38,7 +38,7 @@ Larguras: 8,32,12,48
 | RF05 | Tratar entradas inválidas e grupos insuficientes sem falhar | Atendido | Mensagens de erro em português, "grupo insuficiente" abaixo do piso, testes de casos de erro (seções 4.12 e 5.9) |
 | RF06 | Aplicação web pública e gratuita para o usuário | Atendido | Publicada no Replit desde 19/11/2026, sem cadastro (capítulos 6 e 7) |
 | RNF01 | Não carregar o CSV bruto no runtime | Atendido | O app lê só os cinco artefatos da ANALYTICS, 12,6 MB (seção 3.7) |
-| RNF02 | Consultas representativas em até 3 s no ambiente-alvo | Atendido | Consulta p95 de 70 a 416 ms no ambiente de publicação; primeira abertura mais lenta em 4,1 s, uma vez por publicação (seção 7.2) |
+| RNF02 | Consultas representativas em até 3 s no ambiente-alvo | Atendido | Consulta p95 de 70 a 416 ms, medida no Shell do Replit; primeira abertura mais lenta em 4,1 s, uma vez por publicação (seção 7.2) |
 | RNF03 | Pipeline reprodutível, versionado, testado e rastreável | Atendido | Um comando por camada, hash da fonte, manifestos com `run_id`, 282 testes, CI, PRs revisados e tags (seções 2.5 e 3.12) |
 | RNF04 | Não persistir os dados informados pelo usuário | Atendido | Entradas só no estado da sessão, sem URL, log ou analytics de terceiros, com teste automatizado (seção 5.9) |
 | RNF05 | Segurança, acessibilidade, clareza, responsividade e monitoramento | Atendido | Auditoria de dependências, proteções do servidor, WCAG 2.1 AA sem violações, telas para celular e monitor externo (seções 5.8, 6.11 e 6.12) |
