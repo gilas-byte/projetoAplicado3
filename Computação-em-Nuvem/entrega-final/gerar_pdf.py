@@ -32,7 +32,7 @@ h1 { font-size: 18pt; margin: 0 0 6pt; color: #102a43; }
 h2 { font-size: 13.5pt; margin: 16pt 0 6pt; color: #102a43;
      border-bottom: 1.5px solid #9fb3c8; padding-bottom: 2pt; }
 h3 { font-size: 11pt; margin: 12pt 0 4pt; color: #243b53; break-after: avoid; }
-h2.bloco { break-before: page; }
+h2.bloco { break-before: auto; margin-top: 18pt; }
 p, ul, ol { margin: 4pt 0; }
 li { margin: 1.5pt 0; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 8.2pt;
@@ -44,8 +44,8 @@ code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.4pt; background:
        padding: 0 2pt; border-radius: 2pt; overflow-wrap: anywhere; }
 a { color: #0b69a3; text-decoration: none; }
 img { max-width: 100%; display: block; margin: 6pt auto; border: 1px solid #d9e2ec; }
-img.diagrama { border: none; }
-img.captura { max-height: 100mm; width: auto; }
+img.diagrama { border: none; width: 100%; max-height: 230mm; object-fit: contain; }
+img.captura { max-height: 90mm; width: auto; }
 hr { display: none; }
 strong { color: #102a43; }
 """

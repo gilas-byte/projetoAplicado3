@@ -64,7 +64,7 @@ possível".
 
 ### Diagrama final único (itens 1, 8 e 14)
 
-![Ambiente implantado em produção; números em vermelho são os pontos únicos de falha](arquitetura-final.png)
+![Ambiente implantado em produção; números em vermelho são os pontos únicos de falha](arquitetura-final.svg)
 
 ---
 
@@ -440,14 +440,15 @@ republicação medida leva cerca de 3 min. Passo a passo de queda e falha de ser
 
 ## Contribuição individual e versões
 
-Histórico do GitHub em 30/11/2026 (`main`, sem commits de merge; PRs de #1 a #49). A equipe
+Histórico do GitHub em 30/11/2026 (`main`, sem commits de merge; PRs integrados de #1 a #50; o
+#51, que traz este PDF, não entra na contagem). A equipe
 trabalha com revisão em PR por outro integrante (Plano de Trabalho), então a revisão aparece
 ao lado da autoria.
 
 | Integrante | Commits na `main` | PRs integrados (autor) | Aprovações dadas |
 | --- | --- | --- | --- |
-| Samuel Silva de Rezende | 93 | 19 | 14 |
-| Vinícius Joacir dos Anjos | 44 | 17 | 18 |
+| Samuel Silva de Rezende | 102 | 20 | 14 |
+| Vinícius Joacir dos Anjos | 44 | 17 | 19 |
 | Guilherme da Silva Anselmo | 31 | 7 | 2 |
 
 | Incremento | Tema | Versão ou PR | Evidência |
