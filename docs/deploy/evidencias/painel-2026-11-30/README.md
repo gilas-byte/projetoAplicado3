@@ -21,8 +21,8 @@ senha, token, chave ou segredo.
 | `07-uso-resumo.jpg` | Uso da conta no ciclo de 06/11 a 05/12: US$ 8,79 gastos, US$ 11,21 restantes, gasto diário | 7 |
 | `08-uso-por-recurso.jpg` | Custo por recurso: VM sempre ativa (267,88 h, US$ 5,57), Agent (US$ 1,53), tráfego (3,36 GiB, US$ 0,17) | 7 |
 | `09-uso-por-projeto.jpg` | Custo por projeto: projetoAplicado3 US$ 7,27; Neo Trajetória (outro projeto do PO) US$ 1,52 | 7, 18 |
-| `10-faturamento-plano.jpg` | Plano Replit Core e recarga automática **desativada** | 7 |
-| `11-faturamento-recibos.jpg` | Recibos do plano (US$ 10,00 por mês) | 7 |
+| `10-faturamento-plano.jpg` | Plano Replit Core (preço de tabela US$ 20 por mês) e recarga automática **desativada** | 7 |
+| `11-faturamento-recibos.jpg` | Recibos do plano (US$ 10,00 por mês, com o desconto de estudante) | 7 |
 | `12-replit-colaboradores.jpg` | Espaço de trabalho "Projeto Aplicado 3 - Radar Enem": um único membro (PO, administrador) e nenhum convidado | 4 |
 | `13-app-inicio-visao-simples.jpg` | App de ponta a ponta: Matemática 650 em 2022, 81,4%, barra desenhada e rodapé `c212a7f` | 13 |
 | `14-app-inicio-visao-tecnica.jpg` | Visão técnica da mesma consulta, com o histograma da distribuição | 13 |

@@ -256,8 +256,9 @@ Planilha: `custos.tsv`. Valores reais do painel de Uso (ciclo de 06/11 a 05/12/2
 | Armazenamento | US$ 0,00 | US$ 0,00 |
 | **Total do Radar ENEM** | **US$ 7,27** | **cerca de US$ 15,4 a 17,4** |
 
-**Quem paga:** o plano Replit Core do PO (US$ 10 por mês, com US$ 20 de créditos de uso). No
-ciclo, a conta inteira gastou US$ 8,79 e restam US$ 11,21. Para a equipe, o custo adicional é
+**Quem paga:** o plano Replit Core do PO. O preço de tabela é US$ 20 por mês (print 10), mas o
+PO paga US$ 10 com o desconto de estudante (recibos no print 11) e recebe os mesmos US$ 20 de
+créditos de uso. No ciclo, a conta inteira gastou US$ 8,79 e restam US$ 11,21. Para a equipe, o custo adicional é
 zero **enquanto existir a assinatura do PO**.
 
 ![Print 07: uso da conta no ciclo, com US$ 8,79 gastos, US$ 11,21 restantes e o gasto diário](../../docs/deploy/evidencias/painel-2026-11-30/07-uso-resumo.jpg)
@@ -281,9 +282,9 @@ num projeto privado, e a Reserved VM evita a partida a frio do Autoscale.
 Não há alerta de gasto configurável nas telas de Uso e Faturamento; o teto de US$ 20 com aviso
 em 70% (Aula 13) fica como proposta, e a contenção ativa é a recarga automática desligada.
 
-![Print 10: plano Replit Core com a recarga automática desativada (dígitos do cartão cobertos)](../../docs/deploy/evidencias/painel-2026-11-30/10-faturamento-plano.jpg)
+![Print 10: plano Replit Core (preço de tabela US$ 20 por mês) com a recarga automática desativada; dígitos do cartão cobertos](../../docs/deploy/evidencias/painel-2026-11-30/10-faturamento-plano.jpg)
 
-![Print 11: recibos do plano no faturamento da conta](../../docs/deploy/evidencias/painel-2026-11-30/11-faturamento-recibos.jpg)
+![Print 11: recibos do plano: US$ 10,00 pagos por mês, com o desconto de estudante](../../docs/deploy/evidencias/painel-2026-11-30/11-faturamento-recibos.jpg)
 
 **Evidências:** `custos.md`; `custos.tsv`; prints 07 a 11; DL-11.
 
