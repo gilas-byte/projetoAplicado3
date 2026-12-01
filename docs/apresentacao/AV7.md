@@ -28,3 +28,12 @@ Apresentação final para a banca do Projeto Aplicado III, realizada em 01/12/20
 ## 3. Fontes dos números
 
 Os números dos slides vêm da `main` e dos relatórios já entregues: AV3 (`docs/relatorio/AV3.md`), AV4 (`docs/av4/`), AV6 (`docs/av6/`), decisões (`docs/decisoes/README.md`), benchmark (`docs/stack/`) e entrega de Computação em Nuvem (`Computação-em-Nuvem/entrega-final/`). Os prints da plataforma foram capturados da v1.0.1 com os artefatos auditados (`artefatos.sha256`). A contagem de testes (311) é a saída de `python -m pytest -q` em 01/12/2026.
+
+## 4. Notas sobre os slides
+
+Precisões registradas na revisão do PR #52, sem alterar o PDF enviado no AVA:
+
+1. **Slide 19 (testes por módulo):** 49, 59 e 70 são as contagens da `main` em 01/12/2026. Nas tags de autoria citadas no mesmo slide, as contagens são 42 (`av4-equidade-samuel`), 59 (`av4-territorial-vinicius`) e 69 (`av4-capital-gilas`). A diferença vem dos testes acrescentados depois das tags, no pente fino da v1.0 e na v1.0.1.
+2. **Slide 2 (autoria única de cada módulo):** a autoria única vale para as regras de negócio e a lógica de cada módulo em `scripts/`, com uma exceção de 1 linha em `scripts/equidade.py`. As páginas do app em `app/pages/` têm linhas de mais de um integrante, por causa dos ajustes de interface e QA feitos em conjunto.
+3. **Slide 18 (RNF02, resposta em até 3 s):** há uma exceção registrada. A primeira abertura do Recorte territorial depois de uma publicação ou reinício leva cerca de 4,1 s. As consultas seguintes ficam abaixo da meta.
+4. **Slides 18 e 21 (1,01 s e −45%):** os dois números são do Recorte territorial, do clique ao resultado, nas consultas seguintes à primeira. Na página inicial, a mesma medição mostrou ganho de 34% (0,51 s para 0,34 s). Detalhes na tabela antes × depois de `Computação-em-Nuvem/entrega-final/relatorio-nuvem.md`.
