@@ -42,6 +42,14 @@ URL_APP = "https://radarenem-projetoaplicado3-kirasapiens.replit.app"
 URL_REPO = "https://github.com/gilas-byte/projetoAplicado3"
 
 # Paleta do pitch.
+# Geometria da página do corpo (mm): A4 com margem de 26 mm em cima e 17 mm embaixo.
+A4_ALTURA = 297
+CONTEUDO_TOPO = 26
+CONTEUDO_BASE = 280
+ALTURA_CAPTURA = 118  # altura máxima de um print (figure img.captura)
+ALTURA_MINIMA = 66  # abaixo disso o print fica ilegível: melhor pular de página
+FOLGA_FIGURA = 19  # margens da figura, moldura e legenda de uma linha
+
 NAVY, NAVY2, CIANO, AMARELO = "#0B2152", "#061235", "#22D3EE", "#FBBF24"
 
 FONTES_CSS = f"""
@@ -64,7 +72,7 @@ h1 {{ display: none; }}
 h2, h3, .sumario h2 {{ font-family: 'Poppins', Arial, sans-serif; color: {NAVY}; }}
 h2 {{ font-size: 15pt; font-weight: 700; margin: 18pt 0 8pt; padding-bottom: 4pt;
       border-bottom: 3px solid {CIANO}; break-after: avoid; }}
-h2.bloco {{ break-before: page; border: none; margin: 0 0 12pt; padding: 16pt 18pt 14pt;
+h2.bloco {{ border: none; margin: 0 0 12pt; padding: 16pt 18pt 14pt;
             background: linear-gradient(135deg, {NAVY2}, {NAVY}); color: #fff;
             border-radius: 8pt; border-left: 7pt solid {CIANO}; font-size: 17pt; }}
 h2.bloco .kick {{ display: block; font-size: 8.5pt; letter-spacing: .18em; color: {CIANO};
@@ -210,12 +218,16 @@ def _chave(texto: str) -> str:
     return re.sub(r"\s+", "", t).lower()
 
 
-def montar_corpo(md_path: Path, paginas: dict[str, int] | None) -> tuple[str, list]:
+def montar_corpo(
+    md_path: Path, paginas: dict[str, int] | None, alturas: dict[int, int] | None = None
+) -> tuple[str, list, set[int]]:
     md = MarkdownIt("commonmark", {"html": False, "linkify": True}).enable("table")
     tokens = md.parse(md_path.read_text(encoding="utf-8"))
     base = md_path.parent.relative_to(RAIZ).as_posix()
     titulos: list[tuple[int, str, str]] = []
     figura = 0
+    capturas: set[int] = set()
+    alturas = alturas or {}
     for i, tok in enumerate(tokens):
         if tok.type == "heading_open" and tok.tag in ("h2", "h3"):
             texto = tokens[i + 1].content
@@ -256,7 +268,13 @@ def montar_corpo(md_path: Path, paginas: dict[str, int] | None) -> tuple[str, li
         nonlocal figura
         figura += 1
         legenda = html_lib.unescape(m.group("alt"))
-        return (f"<figure>{m.group('img')}<figcaption><b>Figura {figura}.</b> "
+        img = m.group("img")
+        if 'class="captura"' in img:
+            capturas.add(figura)
+            if figura in alturas:
+                img = img.replace('class="captura"',
+                                  f'class="captura" style="max-height:{alturas[figura]}mm"')
+        return (f"<figure>{img}<figcaption><b>Figura {figura}.</b> "
                 f"{html_lib.escape(legenda)}</figcaption></figure>")
 
     corpo = re.sub(r'<p>(?P<img><img src="[^"]+" alt="(?P<alt>[^"]*)"[^>]*>)</p>', _figura, corpo)
@@ -275,7 +293,7 @@ def montar_corpo(md_path: Path, paginas: dict[str, int] | None) -> tuple[str, li
         f"<title>Computação em Nuvem: entrega final do Radar ENEM</title><style>{CSS}</style>"
         f"</head><body>{sumario}{corpo}</body></html>"
     )
-    return html, titulos
+    return html, titulos, capturas
 
 
 def _cabecalho() -> str:
@@ -338,6 +356,56 @@ def _rodapes(navegador, total: int, saida: Path) -> None:
     _pdf(navegador, html, saida, corpo=False)
 
 
+def _textos_por_pagina(pdf: Path) -> list[list[tuple[float, str]]]:
+    """Posição vertical (mm a partir do topo) de cada trecho de texto da área de conteúdo."""
+    mm = 72 / 25.4
+
+    def mult(a: list, b: list) -> list:
+        return [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3],
+                a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3],
+                a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]]
+
+    paginas = []
+    for pagina in PdfReader(str(pdf)).pages:
+        itens: list[tuple[float, str]] = []
+
+        def visitante(texto, cm, tm, _fonte, _tamanho, itens=itens) -> None:
+            if texto.strip():
+                y = (A4_ALTURA * mm - mult(tm, cm)[5]) / mm
+                if CONTEUDO_TOPO < y < CONTEUDO_BASE:
+                    itens.append((y, texto.strip()))
+
+        pagina.extract_text(visitor_text=visitante)
+        paginas.append(itens)
+    return paginas
+
+
+def _figura_a_ajustar(
+    pdf: Path, capturas: set[int], alturas: dict[int, int]
+) -> tuple[int, int] | None:
+    """Acha o primeiro print que pulou para a página seguinte deixando um vão grande.
+
+    Um print com quebra proibida (break-inside: avoid) que não cabe no fim da página vai
+    inteiro para a próxima e deixa o resto da página em branco. Quando o vão comporta o print
+    numa altura ainda legível (ALTURA_MINIMA), devolve a altura que o faz caber.
+    """
+    paginas = _textos_por_pagina(pdf)
+    for q in range(1, len(paginas)):
+        if not paginas[q] or not paginas[q - 1]:
+            continue
+        topo = min(y for y, _ in paginas[q])
+        primeira_linha = " ".join(t for y, t in sorted(paginas[q]) if y - topo < 1.5)
+        achado = re.search(r"Figura (\d+)\.", primeira_linha)
+        if not achado or int(achado.group(1)) not in capturas:
+            continue
+        n = int(achado.group(1))
+        livre = CONTEUDO_BASE - max(y for y, _ in paginas[q - 1]) - FOLGA_FIGURA
+        altura = int(min(livre, alturas.get(n, ALTURA_CAPTURA) - 1))
+        if altura >= ALTURA_MINIMA:
+            return n, altura
+    return None
+
+
 def _paginas_dos_titulos(pdf: Path, titulos: list) -> dict[str, int]:
     textos = [_chave(p.extract_text() or "") for p in PdfReader(str(pdf)).pages]
     paginas: dict[str, int] = {}
@@ -366,12 +434,21 @@ def main() -> None:
         tmp = Path(tmpdir)
         navegador = p.chromium.launch()
         _pdf(navegador, html_capa(), tmp / "capa.pdf", corpo=False)
-        # 1ª passagem: descobre a página de cada título (o sumário ocupa o mesmo espaço).
-        html, titulos = montar_corpo(entrada, None)
-        _pdf(navegador, html, tmp / "corpo1.pdf", corpo=True)
+        # 1ª passagem: descobre a página de cada título (o sumário ocupa o mesmo espaço) e
+        # reduz, um de cada vez, os prints que pulariam de página deixando um vão grande.
+        alturas: dict[int, int] = {}
+        for _ in range(20):
+            html, titulos, capturas = montar_corpo(entrada, None, alturas)
+            _pdf(navegador, html, tmp / "corpo1.pdf", corpo=True)
+            ajuste = _figura_a_ajustar(tmp / "corpo1.pdf", capturas, alturas)
+            if ajuste is None:
+                break
+            alturas[ajuste[0]] = ajuste[1]
+        if alturas:
+            print("Prints reduzidos para caber na página (figura: altura em mm):", alturas)
         paginas = _paginas_dos_titulos(tmp / "corpo1.pdf", titulos)
         # 2ª passagem: sumário com as páginas certas, conferido de novo.
-        html, _ = montar_corpo(entrada, paginas)
+        html, _, _ = montar_corpo(entrada, paginas, alturas)
         _pdf(navegador, html, tmp / "corpo.pdf", corpo=True)
         if _paginas_dos_titulos(tmp / "corpo.pdf", titulos) != paginas:
             raise SystemExit("A paginação mudou entre as passagens; rode de novo.")
