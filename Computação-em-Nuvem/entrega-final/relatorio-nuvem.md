@@ -146,6 +146,9 @@ não têm acesso público direto:
 
 ### Item 4. IAM, matriz de permissões e plano de correção
 
+A matriz segue o princípio do menor privilégio: cada pessoa ou processo tem só o papel de que
+precisa para a sua tarefa, e o visitante do app não tem acesso a nenhum arquivo de dados.
+
 | Recurso | Quem | Papel | Pode | Por quê |
 | --- | --- | --- | --- | --- |
 | Repositório GitHub (público) | Guilherme (`gilas-byte`) | Dono (admin) | Configurar o repositório e o ruleset | Criou o repositório |
@@ -187,7 +190,8 @@ nenhum `Traceback`, `Exception`, `Killed` ou OOM.
 
 **Métricas da VM e das requisições** (prints 05 e 06): status HTTP nas últimas 24 h,
 histograma de duração das requisições, CPU em torno de 8% (picos na partida) e memória em
-cerca de 1.890 MiB de 2 GiB, estável (DL-12, item 12).
+cerca de 1.890 MiB de 2 GiB, estável (DL-12, item 12). **Rede:** o tráfego de dados da
+publicação somou 3,36 GiB no ciclo de cobrança (prints 07 e 08; item 7).
 
 ![Print 05: status HTTP em 24 h e duração das requisições na semana](../../docs/deploy/evidencias/painel-2026-11-30/05-monitoramento-http-latencia.jpg)
 

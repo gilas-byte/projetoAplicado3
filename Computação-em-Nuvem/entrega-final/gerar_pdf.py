@@ -6,8 +6,9 @@ relatório técnico do SENAI/SC. O texto vem só do .md: este script cuida da ap
 
 O PDF tem três partes, montadas com pypdf:
 1. capa (sem cabeçalho nem rodapé);
-2. corpo, com sumário, cabeçalho e rodapé paginado. A página de cada título do sumário é
-   calculada numa primeira passagem e conferida na segunda;
+2. corpo, com sumário, cabeçalho e rodapé paginado. A numeração conta a capa, como no
+   modelo SENAI/SC; a página de cada título do sumário é calculada numa primeira passagem e
+   conferida na segunda;
 3. as imagens são lidas do repositório e os links relativos viram links para o GitHub,
    para o PDF funcionar sozinho.
 
@@ -278,7 +279,7 @@ def montar_corpo(md_path: Path, paginas: dict[str, int] | None) -> tuple[str, li
     return html, titulos
 
 
-def _cabecalho_rodape() -> tuple[str, str]:
+def _cabecalho() -> str:
     logo = base64.b64encode((IDENT / "senai.png").read_bytes()).decode()
     cabecalho = (
         "<div style='width:100%;margin:0 16mm;padding:5mm 0 2mm;display:flex;align-items:center;"
@@ -291,15 +292,7 @@ def _cabecalho_rodape() -> tuple[str, str]:
         f"<div style='font-size:7.5pt;color:{NAVY};font-weight:bold'>Radar ENEM · Equipe A</div>"
         "</div>"
     )
-    rodape = (
-        "<div style='width:100%;margin:0 16mm;padding-top:2mm;border-top:1px solid #C9D8E8;"
-        "font-family:Arial,sans-serif;font-size:7pt;color:#5B6B80;display:flex;"
-        "justify-content:space-between'>"
-        "<span>Radar ENEM · Computação em Nuvem: entrega final (Equipe A)</span>"
-        "<span>Página <span class='pageNumber'></span> de <span class='totalPages'></span></span>"
-        "</div>"
-    )
-    return cabecalho, rodape
+    return cabecalho
 
 
 def _pdf(navegador, html: str, saida: Path, corpo: bool) -> None:
@@ -309,10 +302,10 @@ def _pdf(navegador, html: str, saida: Path, corpo: bool) -> None:
         pagina = navegador.new_page()
         pagina.goto(Path(tmp.name).as_uri(), wait_until="networkidle")
         if corpo:
-            cab, rod = _cabecalho_rodape()
             pagina.pdf(
                 path=str(saida), format="A4", print_background=True,
-                display_header_footer=True, header_template=cab, footer_template=rod,
+                display_header_footer=True, header_template=_cabecalho(),
+                footer_template="<span></span>",
                 margin={"top": "26mm", "bottom": "17mm", "left": "16mm", "right": "16mm"},
                 tagged=True, outline=True,
             )
@@ -324,6 +317,28 @@ def _pdf(navegador, html: str, saida: Path, corpo: bool) -> None:
         Path(tmp.name).unlink(missing_ok=True)
 
 
+def _rodapes(navegador, total: int, saida: Path) -> None:
+    """Uma página transparente por página do corpo, só com o rodapé.
+
+    A numeração conta a capa (página 1), como no modelo SENAI/SC: o corpo começa na página 2.
+    """
+    paginas = "".join(
+        "<div class='p'><div class='r'><span>Radar ENEM · Computação em Nuvem: entrega final "
+        f"(Equipe A)</span><span>Página {n} de {total}</span></div></div>"
+        for n in range(2, total + 1)
+    )
+    html = (
+        "<!doctype html><html><head><meta charset='utf-8'><style>"
+        "@page{size:A4;margin:0} *{margin:0;box-sizing:border-box} body{background:transparent}"
+        ".p{width:210mm;height:297mm;position:relative;break-after:page}"
+        ".r{position:absolute;left:16mm;right:16mm;bottom:8mm;padding-top:2mm;"
+        "border-top:1px solid #C9D8E8;font-family:Arial,sans-serif;font-size:7pt;color:#5B6B80;"
+        "display:flex;justify-content:space-between}"
+        f"</style></head><body>{paginas}</body></html>"
+    )
+    _pdf(navegador, html, saida, corpo=False)
+
+
 def _paginas_dos_titulos(pdf: Path, titulos: list) -> dict[str, int]:
     textos = [_chave(p.extract_text() or "") for p in PdfReader(str(pdf)).pages]
     paginas: dict[str, int] = {}
@@ -333,7 +348,7 @@ def _paginas_dos_titulos(pdf: Path, titulos: list) -> dict[str, int]:
         alvo = alvo.replace("`", "")
         for n in range(inicio, len(textos)):
             if alvo[:40] in textos[n]:
-                paginas[anc] = n + 1
+                paginas[anc] = n + 2  # +1 da contagem a partir de 1, +1 da capa
                 inicio = n
                 break
         else:
@@ -361,11 +376,18 @@ def main() -> None:
         _pdf(navegador, html, tmp / "corpo.pdf", corpo=True)
         if _paginas_dos_titulos(tmp / "corpo.pdf", titulos) != paginas:
             raise SystemExit("A paginação mudou entre as passagens; rode de novo.")
+        corpo = PdfReader(str(tmp / "corpo.pdf"))
+        _rodapes(navegador, len(corpo.pages) + 1, tmp / "rodapes.pdf")
         navegador.close()
 
+        rodapes = PdfReader(str(tmp / "rodapes.pdf"))
+        if len(rodapes.pages) != len(corpo.pages):
+            raise SystemExit("Número de rodapés diferente do número de páginas do corpo.")
+        for pagina, rodape in zip(corpo.pages, rodapes.pages, strict=True):
+            pagina.merge_page(rodape)
         saida = PdfWriter()
-        for parte in ("capa.pdf", "corpo.pdf"):
-            saida.append(str(tmp / parte))
+        saida.append(str(tmp / "capa.pdf"))
+        saida.append(corpo)
         saida.add_metadata({"/Title": "Computação em Nuvem: entrega final do Radar ENEM",
                             "/Author": "Equipe A (Radar ENEM)"})
         with open(args.saida, "wb") as f:
