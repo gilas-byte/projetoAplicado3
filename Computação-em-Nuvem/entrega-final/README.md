@@ -34,8 +34,11 @@ abaixo liga cada item do checklist à evidência no repositório. Contexto compl
 
 **PDF único da entrega:** [`relatorio-nuvem.md`](relatorio-nuvem.md) reúne os 18 itens na ordem do
 checklist, com os prints e diagramas embutidos, e vira `entrega-final-nuvem.pdf` com
-`python Computação-em-Nuvem/entrega-final/gerar_pdf.py` (requer `markdown-it-py` e
-`playwright`).
+`python Computação-em-Nuvem/entrega-final/gerar_pdf.py` (requer `markdown-it-py`,
+`playwright` e `pypdf`). A aparência segue a identidade visual do pitch do Projeto Aplicado
+(navy, ciano, Poppins e Inter) e o cabeçalho do modelo de relatório técnico do SENAI/SC; os
+logotipos e as fontes (licença SIL OFL, arquivos `OFL-*.txt`) ficam em
+[`identidade/`](identidade/).
 
 Os prints citados estão em `docs/deploy/evidencias/painel-2026-11-30/`, com a descrição de
 cada um no README da pasta.
