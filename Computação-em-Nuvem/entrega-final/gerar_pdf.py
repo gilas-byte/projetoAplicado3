@@ -111,6 +111,13 @@ figcaption {{ font-size: 8.2pt; color: #43546B; margin-top: 5pt; }}
 figcaption b {{ color: {NAVY}; font-family: 'Poppins', Arial, sans-serif; font-weight: 600; }}
 hr {{ display: none; }}
 .sumario {{ break-after: page; }}
+section.final {{ break-before: page; height: 252mm; display: flex; flex-direction: column;
+                 break-inside: avoid; }}
+section.final p {{ text-align: justify; }}
+.logos-finais {{ margin-top: auto; padding: 8mm 0 6mm; display: flex; justify-content: center;
+                 align-items: center; gap: 22mm; }}
+.logos-finais img {{ height: 42mm; width: auto; border-radius: 4mm;
+                     border: 1pt solid rgba(34,211,238,.55); }}
 .sumario h2 {{ margin-top: 0; }}
 .sumario .lin {{ display: flex; align-items: baseline; gap: 4pt; padding: 2.4pt 0;
                  font-size: 9.4pt; }}
@@ -189,7 +196,7 @@ BACHARELADO EM CIÊNCIA DE DADOS E INTELIGÊNCIA ARTIFICIAL</div>
 <div class='r'><span class='k'>Disciplina</span><span>Computação em Nuvem</span></div>
 <div class='r'><span class='k'>Professor</span><span>Felipe Sovernigo</span></div>
 <div class='r'><span class='k'>Avaliações</span><span>Av2 (Trabalho Prático Incremental) e Av3 (Portfólio EaD)</span></div>
-<div class='r'><span class='k'>Equipe</span><span>Equipe A · Projeto Aplicado III · 4ª fase</span></div>
+<div class='r'><span class='k'>Equipe</span><span>Equipe G · KiraSapiens NeuroTech</span></div>
 <div class='r'><span class='k'>Repositório</span><span><a href='{URL_REPO}'>github.com/gilas-byte/projetoAplicado3</a></span></div>
 <div class='r'><span class='k'>Versão no ar</span><span>v1.0.1 (commit c212a7f)</span></div>
 </div></div>
@@ -279,6 +286,16 @@ def montar_corpo(
 
     corpo = re.sub(r'<p>(?P<img><img src="[^"]+" alt="(?P<alt>[^"]*)"[^>]*>)</p>', _figura, corpo)
 
+    # Considerações finais: página própria, com os logos da equipe e do produto no pé.
+    inicio = corpo.find('<h2 id="consideracoes-finais"')
+    if inicio >= 0:
+        logos = (
+            "<div class='logos-finais'>"
+            f"<img src='{_uri('kirasapiens-neurotech.jpg')}' alt='KiraSapiens NeuroTech'>"
+            f"<img src='{_uri('radar-enem.jpg')}' alt='Radar ENEM'></div>"
+        )
+        corpo = corpo[:inicio] + "<section class='final'>" + corpo[inicio:] + logos + "</section>"
+
     linhas = []
     for nivel, texto, anc in titulos:
         pag = str(paginas.get(anc, "")) if paginas else "00"
@@ -306,7 +323,7 @@ def _cabecalho() -> str:
         "Relatório Técnico – Computação em Nuvem</div>"
         "<div style='font-size:7pt;color:#5B6B80'>Documento padronizado – SENAI/SC · "
         "Projeto Aplicado III</div></div>"
-        f"<div style='font-size:7.5pt;color:{NAVY};font-weight:bold'>Radar ENEM · Equipe A</div>"
+        f"<div style='font-size:7.5pt;color:{NAVY};font-weight:bold'>Equipe G · KiraSapiens NeuroTech</div>"
         "</div>"
     )
     return cabecalho
@@ -341,7 +358,7 @@ def _rodapes(navegador, total: int, saida: Path) -> None:
     """
     paginas = "".join(
         "<div class='p'><div class='r'><span>Radar ENEM · Computação em Nuvem: entrega final "
-        f"(Equipe A)</span><span>Página {n} de {total}</span></div></div>"
+        f"(Equipe KiraSapiens NeuroTech)</span><span>Página {n} de {total}</span></div></div>"
         for n in range(2, total + 1)
     )
     html = (
@@ -466,7 +483,7 @@ def main() -> None:
             pagina.merge_page(rodape)
         saida.insert_page(PdfReader(str(tmp / "capa.pdf")).pages[0], 0)
         saida.add_metadata({"/Title": "Computação em Nuvem: entrega final do Radar ENEM",
-                            "/Author": "Equipe A (Radar ENEM)"})
+                            "/Author": "Equipe KiraSapiens NeuroTech (Radar ENEM)"})
         with open(args.saida, "wb") as f:
             saida.write(f)
     print(f"PDF gerado: {args.saida} ({len(PdfReader(str(args.saida)).pages)} páginas)")

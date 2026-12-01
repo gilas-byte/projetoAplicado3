@@ -7,7 +7,7 @@ Disciplina de Computação em Nuvem, Prof. Felipe Sovernigo. Situação conferid
 
 | Campo | Preenchimento |
 | --- | --- |
-| **Equipe / Grupo** | Equipe A, Projeto Aplicado III (4ª fase CDIA, SENAI/SC) |
+| **Equipe / Grupo** | Equipe G em Computação em Nuvem (Equipe KiraSapiens NeuroTech); Equipe A no Projeto Aplicado III (4ª fase CDIA, SENAI/SC) |
 | **Repositório no GitHub** | <https://github.com/gilas-byte/projetoAplicado3> |
 | **URL pública (Radar ENEM)** | <https://radarenem-projetoaplicado3-kirasapiens.replit.app> |
 | **Health check** | <https://radarenem-projetoaplicado3-kirasapiens.replit.app/_stcore/health> (responde `ok`) |
@@ -47,7 +47,8 @@ Contagem de commits, PRs e aprovações na seção "Contribuição individual e 
 
 ## Apresentação do Radar ENEM
 
-O Radar ENEM é o produto do Projeto Aplicado III da Equipe A. É um app web em que a pessoa
+O Radar ENEM é o produto da Equipe KiraSapiens NeuroTech, registrada como Equipe A no
+Projeto Aplicado III e como Equipe G em Computação em Nuvem. É um app web em que a pessoa
 digita as suas notas do ENEM e vê em que posição elas ficam em relação aos participantes das
 edições de 2019 a 2022, em quatro módulos: Início (posição geral, com o histograma da
 distribuição), Recorte territorial (UF, região e Brasil), Equidade socioeconômica e Capital
@@ -856,9 +857,36 @@ acadêmico, com custo adicional zero para a equipe. O resultado é um PaaS simpl
 uma única porta pública e nenhum segredo, observado de dentro pelo Replit e de fora pelo
 GitHub Actions.
 
+Os três blocos do checklist mostram esse ambiente por ângulos diferentes. No Bloco 1, a
+entrada se resume a uma porta pública (443); os artefatos estão protegidos em quatro camadas
+e são procurados por 25 sondagens a cada execução do monitor; o histórico do repositório não
+tem credencial real, e o único incidente, as senhas de laboratório do PR #41, foi tratado e
+registrado com transparência; a matriz de acesso segue o menor privilégio; a operação é
+observada pelo painel do Replit e pelo monitor externo, com alerta ativo; e o custo real do
+ciclo é de US$ 7,27. No Bloco 2, os seis pontos únicos de falha estão mapeados no diagrama,
+cada um com a sua análise de custo × benefício, e o experimento antes × depois, feito no
+próprio link público, reduziu em 45% o tempo do clique até o resultado na consulta
+representativa, na mesma VM e com o mesmo custo. No Bloco 3, o link funciona de ponta a
+ponta, o deploy e o rollback estão documentados, menos de 0,2% do volume de dados chega à
+nuvem, o `RUNBOOK.md` cobre a operação, o backup tem restauração testada e os recursos de
+laboratório foram removidos.
+
 As escolhas têm custo conhecido (cerca de US$ 15 por mês, coberto pelos créditos do plano do
 PO) e riscos declarados: a memória perto do limite, a dependência da conta do PO e o resíduo
 das senhas de laboratório nos PRs fechados. O experimento de desempenho mostrou que a
 melhoria certa estava no código, e não na máquina, e deixou o próximo passo definido: na
 v1.1, compactar os artefatos em memória e comprimir os estáticos, antes de qualquer troca de
 máquina. Depois da avaliação, o encerramento segue a DL-11 e o `RUNBOOK.md`, seção 12.
+
+Três lições ficam para a equipe. A primeira é que privacidade e infraestrutura não se
+separam: a regra de manter os artefatos fora do Git decidiu o provedor, descartou as camadas
+gratuitas previstas na AV1 e deu origem ao monitor de exposição. A segunda é medir antes de
+escalar: a VM dedicada era a alternativa de força para a lentidão, e a medição mostrou que o
+ganho estava no cache, sem custo novo. A terceira é que a revisão em par também é barreira de
+segurança: as senhas do PR #41 foram encontradas na revisão, antes do merge, e a proteção da
+`main` torna essa revisão obrigatória para todos, inclusive para o dono do repositório.
+
+O trabalho foi dividido por camada, com revisão cruzada em todos os PRs: Samuel cuidou da
+hospedagem e da operação no Replit, do monitor, dos custos e do IAM da conta; Vinícius, das
+camadas de dados, dos laboratórios das aulas, das medições de desempenho e do `RUNBOOK.md`; e
+Guilherme, do front-end, do servidor de estáticos e da administração do repositório.
