@@ -117,6 +117,8 @@ não têm acesso público direto:
 6. **Projeto privado com um único membro** (print 12) e publicação sem análises de
    visitantes nem widget de feedback (print 03).
 
+![Print 03: configurações da publicação, com análises, widget de feedback e "corrigir automaticamente" desligados](../../docs/deploy/evidencias/painel-2026-11-30/03-publicacao-configuracoes-b.jpg)
+
 **Evidências:** `.gitignore`; `.dockerignore`; `scripts/checar_saude.py`; aba Actions;
 `evidencias/04` e `05`; DL-09.
 
@@ -178,6 +180,8 @@ precisa para a sua tarefa, e o visitante do app não tem acesso a nenhum arquivo
 
 ![Print 19: autenticação em dois fatores (aplicativo autenticador) configurada na conta do PO no GitHub](../../docs/deploy/evidencias/painel-2026-11-30/19-github-2fa-po.png)
 
+![Print 18: configurações de segurança e de privacidade da conta, também restritas ao plano Enterprise](../../docs/deploy/evidencias/painel-2026-11-30/18-conta-avancado-seguranca-privacidade.png)
+
 **Evidências:** `iam.md`; issue #47; prints 12, 17, 18 e 19.
 
 ### Item 5. Logs, métricas e registro de falha
@@ -191,7 +195,7 @@ nenhum `Traceback`, `Exception`, `Killed` ou OOM.
 **Métricas da VM e das requisições** (prints 05 e 06): status HTTP nas últimas 24 h,
 histograma de duração das requisições, CPU em torno de 8% (picos na partida) e memória em
 cerca de 1.890 MiB de 2 GiB, estável (DL-12, item 12). **Rede:** o tráfego de dados da
-publicação somou 3,36 GiB no ciclo de cobrança (prints 07 e 08; item 7).
+publicação somou 3,36 GiB no ciclo de cobrança (print 08; item 7).
 
 ![Print 05: status HTTP em 24 h e duração das requisições na semana](../../docs/deploy/evidencias/painel-2026-11-30/05-monitoramento-http-latencia.jpg)
 
@@ -256,6 +260,8 @@ Planilha: `custos.tsv`. Valores reais do painel de Uso (ciclo de 06/11 a 05/12/2
 ciclo, a conta inteira gastou US$ 8,79 e restam US$ 11,21. Para a equipe, o custo adicional é
 zero **enquanto existir a assinatura do PO**.
 
+![Print 07: uso da conta no ciclo, com US$ 8,79 gastos, US$ 11,21 restantes e o gasto diário](../../docs/deploy/evidencias/painel-2026-11-30/07-uso-resumo.jpg)
+
 ![Print 08: custo por recurso no ciclo (VM, Agent e tráfego)](../../docs/deploy/evidencias/painel-2026-11-30/08-uso-por-recurso.jpg)
 
 **Revisão da estimativa da AV1:** previa R$ 0,00 na camada gratuita do Streamlit Community
@@ -274,6 +280,10 @@ num projeto privado, e a Reserved VM evita a partida a frio do Autoscale.
 
 Não há alerta de gasto configurável nas telas de Uso e Faturamento; o teto de US$ 20 com aviso
 em 70% (Aula 13) fica como proposta, e a contenção ativa é a recarga automática desligada.
+
+![Print 10: plano Replit Core com a recarga automática desativada (dígitos do cartão cobertos)](../../docs/deploy/evidencias/painel-2026-11-30/10-faturamento-plano.jpg)
+
+![Print 11: recibos do plano no faturamento da conta](../../docs/deploy/evidencias/painel-2026-11-30/11-faturamento-recibos.jpg)
 
 **Evidências:** `custos.md`; `custos.tsv`; prints 07 a 11; DL-11.
 
@@ -377,6 +387,10 @@ segunda região, VM dedicada e armazenamento de objetos.
 
 ![Print 13: consulta de controle de ponta a ponta (81,4%, rodapé com c212a7f)](../../docs/deploy/evidencias/painel-2026-11-30/13-app-inicio-visao-simples.jpg)
 
+![Print 14: visão técnica da mesma consulta, com o histograma da distribuição das notas](../../docs/deploy/evidencias/painel-2026-11-30/14-app-inicio-visao-tecnica.jpg)
+
+![Print 16: visão simples do recorte territorial, com as barras de SC, Sul e Brasil](../../docs/deploy/evidencias/painel-2026-11-30/16-app-territorial-barras.jpg)
+
 ### Item 14. Arquitetura final, provedor, modelo de serviço e alternativas
 
 O diagrama final está no início do documento.
@@ -444,8 +458,8 @@ republicação medida leva cerca de 3 min. Passo a passo de queda e falha de ser
 
 ## Contribuição individual e versões
 
-Histórico do GitHub em 30/11/2026 (`main`, sem commits de merge; PRs integrados de #1 a #50; o
-#51, que traz este PDF, não entra na contagem). A equipe
+Histórico do GitHub em 30/11/2026 (`main`, sem commits de merge; PRs integrados de #1 a #50;
+dados de 30/11; PRs a partir do #51 não entram na contagem). A equipe
 trabalha com revisão em PR por outro integrante (Plano de Trabalho), então a revisão aparece
 ao lado da autoria.
 

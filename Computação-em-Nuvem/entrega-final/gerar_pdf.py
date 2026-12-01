@@ -80,15 +80,14 @@ li {{ margin: 2pt 0; }}
 strong {{ color: {NAVY}; }}
 a {{ color: #0A7EA4; text-decoration: none; }}
 table {{ border-collapse: separate; border-spacing: 0; width: 100%; margin: 8pt 0;
-         font-size: 8.3pt; line-height: 1.38; break-inside: auto;
-         border: 1px solid #C9D8E8; border-radius: 6pt; overflow: hidden; }}
+         font-size: 8.3pt; line-height: 1.38; break-inside: auto; }}
 tr {{ break-inside: avoid; }}
 th, td {{ padding: 4pt 6pt; vertical-align: top; text-align: left;
           border-bottom: 1px solid #DCE6F1; }}
 th {{ background: {NAVY}; color: #fff; font-family: 'Poppins', Arial, sans-serif;
       font-weight: 600; font-size: 8.2pt; }}
 tbody tr:nth-child(even) td {{ background: #F4F8FC; }}
-tbody tr:last-child td {{ border-bottom: none; }}
+tbody tr:last-child td {{ border-bottom: 1.5px solid #C9D8E8; }}
 code {{ font-family: 'DejaVu Sans Mono', monospace; font-size: 8.1pt; background: #E6F7FB;
         color: {NAVY}; padding: 0 2.5pt; border-radius: 3pt; overflow-wrap: anywhere; }}
 .ok {{ display: inline-block; background: #DCF5E7; color: #0B6B3A; font-weight: 700;
@@ -98,7 +97,7 @@ p.evid {{ background: #F1FAFD; border-left: 3pt solid {CIANO}; padding: 5pt 8pt;
 figure {{ margin: 10pt 0 12pt; break-inside: avoid; text-align: center; }}
 figure img {{ display: block; margin: 0 auto; max-width: 100%; }}
 figure img.captura {{ max-height: 118mm; width: auto; border: 1.5pt solid {CIANO};
-                      border-radius: 6pt; box-shadow: 0 0 0 3pt #E6F7FB; }}
+                      border-radius: 6pt; }}
 figure img.diagrama {{ width: 100%; max-height: 225mm; object-fit: contain; }}
 figcaption {{ font-size: 8.2pt; color: #43546B; margin-top: 5pt; }}
 figcaption b {{ color: {NAVY}; font-family: 'Poppins', Arial, sans-serif; font-weight: 600; }}
@@ -383,11 +382,12 @@ def main() -> None:
         rodapes = PdfReader(str(tmp / "rodapes.pdf"))
         if len(rodapes.pages) != len(corpo.pages):
             raise SystemExit("Número de rodapés diferente do número de páginas do corpo.")
-        for pagina, rodape in zip(corpo.pages, rodapes.pages, strict=True):
+        # clone_from mantém a marcação de acessibilidade (Tagged) e o idioma (pt-BR) do corpo,
+        # que o append perdia; e funciona com o pypdf 6 e o 7.
+        saida = PdfWriter(clone_from=corpo)
+        for pagina, rodape in zip(saida.pages, rodapes.pages, strict=True):
             pagina.merge_page(rodape)
-        saida = PdfWriter()
-        saida.append(str(tmp / "capa.pdf"))
-        saida.append(corpo)
+        saida.insert_page(PdfReader(str(tmp / "capa.pdf")).pages[0], 0)
         saida.add_metadata({"/Title": "Computação em Nuvem: entrega final do Radar ENEM",
                             "/Author": "Equipe A (Radar ENEM)"})
         with open(args.saida, "wb") as f:

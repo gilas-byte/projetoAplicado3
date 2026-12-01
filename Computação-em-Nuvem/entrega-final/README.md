@@ -35,7 +35,7 @@ abaixo liga cada item do checklist à evidência no repositório. Contexto compl
 **PDF único da entrega:** [`relatorio-nuvem.md`](relatorio-nuvem.md) reúne os 18 itens na ordem do
 checklist, com os prints e diagramas embutidos, e vira `entrega-final-nuvem.pdf` com
 `python Computação-em-Nuvem/entrega-final/gerar_pdf.py` (requer `markdown-it-py`,
-`playwright` e `pypdf`). A aparência segue a identidade visual do pitch do Projeto Aplicado
+`playwright` e `pypdf>=6`, testado com o 6.17 e o 7.2). A aparência segue a identidade visual do pitch do Projeto Aplicado
 (navy, ciano, Poppins e Inter) e o cabeçalho do modelo de relatório técnico do SENAI/SC; os
 logotipos e as fontes (licença SIL OFL, arquivos `OFL-*.txt`) ficam em
 [`identidade/`](identidade/).
