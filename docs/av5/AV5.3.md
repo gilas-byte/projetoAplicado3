@@ -65,8 +65,10 @@ Fotos usadas na publicação, em [`imagens/`](imagens/). Foram salvas sem metada
   da UC, as fotos e os vídeos da apresentação para montar a publicação da AV5.3 (print no
   relatório, Figura 4).
 - **Pasta do professor:** o professor compartilhou os registros numa pasta do Google Drive
-  criada e divulgada por ele, com acesso público. A pasta é de responsabilidade do professor;
-  a equipe usa só as fotos selecionadas e editadas, que estão em `imagens/`.
+  criada e divulgada por ele, com acesso público:
+  <https://drive.google.com/drive/folders/1kpANreRVgBwdCs8gZujmwlhDHdk7Y5Mh>. A pasta é de
+  responsabilidade do professor; a equipe usa só as fotos selecionadas e editadas, que estão
+  em `imagens/`.
 - **Foto editada:** a foto da equipe com a banca foi alterada para remover outros alunos
   (tabela acima).
 
