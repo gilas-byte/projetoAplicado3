@@ -43,6 +43,18 @@ quando o alcance da publicação do Samuel diminuir, eles vão republicá-la um 
 intervalo entre uma republicação e outra**, para que a divulgação do Radar ENEM alcance mais
 pessoas ao longo do tempo.
 
+## Fotos do pitch (01/12/2026)
+
+Fotos usadas na publicação, em [`imagens/`](imagens/). Foram salvas sem metadados (EXIF).
+
+| Arquivo | O que mostra |
+| --- | --- |
+| [`pitch-01-equipe-capa.jpg`](imagens/pitch-01-equipe-capa.jpg) | A equipe diante da capa da apresentação projetada |
+| [`pitch-02-apresentacao-o-problema.jpg`](imagens/pitch-02-apresentacao-o-problema.jpg) | A equipe apresentando o slide "O problema" à banca |
+| [`pitch-03-equipe-e-banca.jpg`](imagens/pitch-03-equipe-e-banca.jpg) | A equipe com a banca no UniSENAI. **Foto alterada digitalmente para remover outros alunos**: aparecem só os integrantes da equipe e a banca (Milena, o professor Gustavo e Fernanda, os três da FIESC) |
+| [`pitch-04-capa-dos-slides.jpg`](imagens/pitch-04-capa-dos-slides.jpg) | A capa dos slides da apresentação final |
+| [`av5.3-montagem-publicacao.jpg`](imagens/av5.3-montagem-publicacao.jpg) | A montagem publicada no LinkedIn ("KiraSapiens apresenta o Radar Enem"), feita com as fotos acima |
+
 ## Relatório de evidências
 
 `AV5.3_Portfolio_Divulgacao_Extensionista_Radar_ENEM.pdf` (e o `.docx`), no modelo do
@@ -57,8 +69,8 @@ detalhamento do projeto, como na AV5.2.
 
 ## Pendências
 
-- [x] Reunir as fotos do pitch (01/12/2026) e montar a imagem da publicação (as fotos avulsas
-  não entram no repositório; só a montagem, que já é pública no LinkedIn)
+- [x] Reunir as fotos do pitch (01/12/2026), montar a imagem da publicação e subir as fotos
+  usadas e a montagem em `docs/av5/imagens/`
 - [x] Escrever o texto da publicação
 - [x] Publicar no LinkedIn (01/12/2026)
 - [ ] Publicar no Instagram (o enunciado pede LinkedIn e Instagram)
