@@ -5,7 +5,9 @@ Responsável: Samuel Silva de Rezende (PO). Prazo: 02/12/2026. Situação: **pub
 
 ## O que a atividade pede
 
-- Efetuar a 3ª publicação no LinkedIn e no Instagram indicando o andamento do projeto.
+- Efetuar a 3ª publicação no LinkedIn e no Instagram indicando o andamento do projeto. **O
+  professor dispensou verbalmente o Instagram no início do semestre**; as AV5.1 e AV5.2 também
+  foram publicadas só no LinkedIn.
 - Utilizar as hashtags #UniSENAISC, #unisenaiFlorianópolis e #ProjetoAplicadoUniSENAI.
 - Identificar a unidade curricular, o curso, a instituição e o caráter acadêmico da atividade.
 - Marcar todos os integrantes da equipe e o professor responsável pela unidade curricular.
@@ -55,6 +57,19 @@ Fotos usadas na publicação, em [`imagens/`](imagens/). Foram salvas sem metada
 | [`pitch-04-capa-dos-slides.jpg`](imagens/pitch-04-capa-dos-slides.jpg) | A capa dos slides da apresentação final |
 | [`av5.3-montagem-publicacao.jpg`](imagens/av5.3-montagem-publicacao.jpg) | A montagem publicada no LinkedIn ("KiraSapiens apresenta o Radar Enem"), feita com as fotos acima |
 
+## Uso de imagem
+
+- **Conversa com a banca:** antes da publicação, o Samuel conversou pessoalmente com Milena,
+  com o professor Gustavo e com Fernanda sobre a publicação no LinkedIn.
+- **Pedido no AVA:** em 01/12/2026, às 15:06, o Samuel pediu ao professor, no fórum Recados
+  da UC, as fotos e os vídeos da apresentação para montar a publicação da AV5.3 (print no
+  relatório, Figura 4).
+- **Pasta do professor:** o professor compartilhou os registros numa pasta do Google Drive
+  criada e divulgada por ele, com acesso público. A pasta é de responsabilidade do professor;
+  a equipe usa só as fotos selecionadas e editadas, que estão em `imagens/`.
+- **Foto editada:** a foto da equipe com a banca foi alterada para remover outros alunos
+  (tabela acima).
+
 ## Relatório de evidências
 
 `AV5.3_Portfolio_Divulgacao_Extensionista_Radar_ENEM.pdf` (e o `.docx`), no modelo do
@@ -73,7 +88,8 @@ detalhamento do projeto, como na AV5.2.
   usadas e a montagem em `docs/av5/imagens/`
 - [x] Escrever o texto da publicação
 - [x] Publicar no LinkedIn (01/12/2026)
-- [ ] Publicar no Instagram (o enunciado pede LinkedIn e Instagram)
+- [x] Instagram: não se aplica (dispensado verbalmente pelo professor no início do semestre;
+  AV5.1 e AV5.2 também só no LinkedIn)
 - [x] Registrar aqui o link da publicação e tirar os prints
 - [x] Gerar o relatório de evidências (Word e PDF) e subir neste PR
 - [ ] Enviar o PDF no AVA (versão com os dados de contato, como na AV5.2)
