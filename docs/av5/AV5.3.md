@@ -31,7 +31,9 @@ Responsável: Samuel Silva de Rezende (PO). Prazo: 02/12/2026. Situação: **pub
 - **Imagem:** montagem com o logotipo da KiraSapiens Neurotech, a capa da apresentação final e
   fotos do dia. **Uma das fotos foi alterada digitalmente para remover outros alunos que
   apareciam nela**, para não publicar a imagem de quem não participou da apresentação sem a
-  autorização dessas pessoas.
+  autorização dessas pessoas. **Com isso, nas fotos só aparecem os integrantes da equipe e a
+  banca: Milena Maredmi Corrêa Teixeira Veiga, o professor Gustavo Stangherlin Cantarelli e
+  Fernanda Tagima, os três da FIESC.**
 
 ### Estratégia de divulgação da equipe
 
