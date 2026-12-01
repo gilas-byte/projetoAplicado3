@@ -28,6 +28,10 @@ Responsável: Samuel Silva de Rezende (PO). Prazo: 02/12/2026. Situação: **pub
   Stangherlin Cantarelli, as integrantes da banca (Milena Maredmi Corrêa Teixeira Veiga e
   Fernanda Tagima) e o UniSENAI Santa Catarina; na imagem, as pessoas que aparecem nas fotos.
 - **Hashtags exigidas:** presentes, junto com as do projeto e da KiraSapiens Neurotech.
+- **Imagem:** montagem com o logotipo da KiraSapiens Neurotech, a capa da apresentação final e
+  fotos do dia. **Uma das fotos foi alterada digitalmente para remover outros alunos que
+  apareciam nela**, para não publicar a imagem de quem não participou da apresentação sem a
+  autorização dessas pessoas.
 
 ### Estratégia de divulgação da equipe
 
