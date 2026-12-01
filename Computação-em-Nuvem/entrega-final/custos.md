@@ -18,8 +18,9 @@ cobrança inesperada e medidas de contenção; EaD 5). A planilha está em
 Desde 19/11, o gasto diário ficou em cerca de US$ 0,52 (print 07), o que confirma a
 estimativa de cerca de US$ 15 por mês feita em 16/11 (`docs/av6/nuvem.md`, seção 6).
 
-**Quem paga.** O plano Replit Core do PO custa US$ 10 por mês (desconto de estudante,
-print 11) e inclui US$ 20 de créditos de uso. No ciclo, a conta inteira gastou US$ 8,79 e
+**Quem paga.** O plano Replit Core do PO tem preço de tabela de US$ 20 por mês
+(print 10), mas custa US$ 10 com o desconto de estudante (print 11) e inclui os mesmos US$ 20 de
+créditos de uso. No ciclo, a conta inteira gastou US$ 8,79 e
 restam US$ 11,21 (print 07). O custo da VM cabe nos créditos: **para a equipe, o custo
 adicional é zero enquanto existir a assinatura do PO**. Esse condicionante é um risco
 (seção 3).
