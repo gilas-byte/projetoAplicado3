@@ -1,0 +1,37 @@
++ docker ps -a --filter name=radar
+CONTAINER ID   IMAGE                COMMAND                  CREATED        STATUS                    PORTS     NAMES
+7f66942f4a54   postgres:16          "docker-entrypoint.s…"   24 hours ago   Exited (0) 24 hours ago             radar-enem-pg
+2b0849c9d8bd   nginx:alpine         "/docker-entrypoint.…"   3 weeks ago    Exited (0) 3 weeks ago              radar-proxy
+d1d873c9a796   nginx:alpine         "/docker-entrypoint.…"   3 weeks ago    Exited (0) 3 weeks ago              radar-backend
+568ddbcd8c85   postgres:15-alpine   "docker-entrypoint.s…"   3 weeks ago    Exited (0) 3 weeks ago              radar-db
++ docker volume ls --filter name=radar
+DRIVER    VOLUME NAME
+local     radar-db-dados
+local     radar-enem-pg
++ docker network ls --filter name=radar-enem
+NETWORK ID     NAME                              DRIVER    SCOPE
+1deb72dc68c0   radar-enem-network_backend-net    bridge    local
+e9c7decf3352   radar-enem-network_frontend-net   bridge    local
++ docker rm -f radar-enem-pg
+radar-enem-pg
++ docker volume rm radar-enem-pg
+radar-enem-pg
++ docker rm -f -v radar-proxy radar-backend radar-db
+radar-proxy
+radar-backend
+radar-db
++ docker network rm radar-enem-network_frontend-net radar-enem-network_backend-net
+radar-enem-network_frontend-net
+radar-enem-network_backend-net
++ docker ps -a --filter name=radar
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
++ docker volume ls --filter name=radar
+DRIVER    VOLUME NAME
+local     radar-db-dados
++ docker network ls --filter name=radar-enem
+NETWORK ID   NAME      DRIVER    SCOPE
++ docker volume inspect 8b7a45e70571c1dbeeb98485b493c41179568ac4bebfd8a02e4b4ed6791326da
+[]
+Error response from daemon: get 8b7a45e70571c1dbeeb98485b493c41179568ac4bebfd8a02e4b4ed6791326da: no such volume
++ echo 'volume anônimo do radar-db removido'
+volume anônimo do radar-db removido
