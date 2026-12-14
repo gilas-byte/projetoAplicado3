@@ -113,3 +113,9 @@ capítulo autoral.
 
 **Como voltar** (rollback): republicar o commit da tag `v1.0`, conforme
 `docs/deploy/replit.md`.
+
+## Encerramento (14/12/2026)
+
+Sem versão nova: a última versão publicada foi a **v1.0.1**. A publicação no Replit foi
+parada no encerramento acadêmico do projeto (DL-13), e a v1.1 prevista na DL-12 não será
+feita. Entregas, notas e lições em [`docs/encerramento.md`](../encerramento.md).

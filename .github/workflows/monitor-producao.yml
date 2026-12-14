@@ -7,10 +7,14 @@
 #   - algum artefato de data/analytics/ puder ser baixado pelo link (codigo 2, ADR-001).
 # O historico de execucoes na aba Actions e a evidencia continua de que o app esta no ar.
 # So faz requisicoes GET de leitura; nao envia nenhum dado ao app e nao precisa de segredos.
+#
+# ENCERRADO em 14/12/2026 (DL-13): a publicacao no Replit foi parada no encerramento academico
+# do projeto, e o agendamento a cada 3 horas foi removido para o monitor nao falhar sem motivo.
+# Fica so o disparo manual. Para reativar junto com uma nova publicacao, devolver o bloco:
+#   schedule:
+#     - cron: '17 */3 * * *'
 name: Monitor da publicacao
 on:
-  schedule:
-    - cron: '17 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: read

@@ -258,3 +258,12 @@ Conferido na beta em 18 e 19/11/2026:
 - [x] `python scripts/verificar_piso.py` passa.
 - [x] Análises de visitantes do Replit desligadas e widget de feedback desligado (R6: nada do
       que o visitante digita é gravado).
+
+## Encerramento da publicação (14/12/2026)
+
+Depois da nota da entrega final de Computação em Nuvem, o PO cancelou a publicação no painel
+de publicação do Replit ("Cancelar publicação"; "Pausar" manteria a cobrança da VM), e o
+agendamento do monitor externo foi removido (DL-13). Prints da confirmação e do status "Não
+publicado" em [`evidencias/encerramento-2026-12-14/`](evidencias/encerramento-2026-12-14/). O link
+público deixou de responder. O projeto privado do Replit continua guardado; para publicar
+de novo, seguir o passo a passo acima e o `RUNBOOK.md`, seções 4 e 10.

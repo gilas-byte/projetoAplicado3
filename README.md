@@ -2,6 +2,12 @@
 
 > Repositório Oficial para o grupo de projeto aplicado 3 Unisenai
 
+> **Projeto acadêmico encerrado em 14/12/2026.** O Radar ENEM foi entregue e avaliado no
+> Projeto Aplicado III e em Computação em Nuvem, e a publicação no Replit foi desligada
+> (DL-13). Entregas, notas, feedbacks e lições em
+> [`docs/encerramento.md`](docs/encerramento.md). O repositório fica como registro e
+> portfólio da equipe.
+
 <p align="center">
     <img src="media/unisenaipj.png" alt="Imagem representativa do nosso grupo de PJ3" width="55%">
 </p>
@@ -21,7 +27,8 @@
 
 ## 🌐 Aplicação publicada
 
-**https://radarenem-projetoaplicado3-kirasapiens.replit.app**
+**https://radarenem-projetoaplicado3-kirasapiens.replit.app** (fora do ar desde 14/12/2026,
+no encerramento do projeto; DL-13)
 
 Publicada em 19/11/2026 no Replit (Reserved VM, 0,5 vCPU e 2 GB, região South America) e
 republicada em 24/11/2026 com a identidade visual nova (PR #38). QA, segurança e
