@@ -1,5 +1,10 @@
 # RUNBOOK: Radar ENEM em produção (Replit)
 
+> **Serviço encerrado em 14/12/2026** (DL-13): a publicação no Replit foi parada no
+> encerramento acadêmico do projeto, e o monitor externo ficou só com disparo manual. Este
+> runbook fica como registro da operação e como guia para uma eventual reativação
+> (seções 4 e 10). Encerramento em [`docs/encerramento.md`](docs/encerramento.md).
+
 Procedimentos de operação da publicação oficial do Radar ENEM. Atende aos itens 16
 (runbook) e 17 (backup e recuperação) do Checklist Unificado de Computação em Nuvem
 (issue #43, tarefa D).
@@ -273,3 +278,10 @@ A publicação fica no ar **pelo menos até a avaliação de Computação em Nuv
 11/12/2026 e validação docente depois). Desligar antes faria perder a evidência de URL
 pública funcionando. Para encerrar depois: parar a publicação no painel do Replit, desativar
 o workflow "Monitor da publicação" na aba Actions e registrar a decisão numa DL.
+
+**Encerramento executado em 14/12/2026 (DL-13),** depois da nota de Computação em Nuvem:
+publicação cancelada pelo PO no painel do Replit ("Cancelar publicação", que encerra a
+cobrança da VM; "Pausar" tiraria o app do ar, mas manteria o faturamento); agendamento do monitor removido de
+`.github/workflows/monitor-producao.yml` (fica só o disparo manual); projeto privado do
+Replit guardado, sem publicação e, portanto, sem custo de VM. Para reativar: seção 4
+(inicialização), seção 10 (publicação) e o bloco `schedule` do monitor.

@@ -21,8 +21,9 @@ apagada: quando muda, a entrada antiga recebe "substituída por DL-xx".
 | [DL-08](#dl-08--replit-como-hospedagem-definitiva-e-publicação-beta) | 16/11/2026 | Replit como hospedagem definitiva e publicação beta | Samuel (PO) | Aceita |
 | [DL-09](#dl-09--servidor-de-arquivos-estáticos-só-para-as-fontes) | 16/11/2026 | Servidor de arquivos estáticos só para as fontes | Guilherme Anselmo (front); registro do PO | Aceita |
 | [DL-10](#dl-10--pente-fino-da-av6-feito-pelo-po-e-identidade-visual) | 24/11/2026 | Pente fino da AV6 feito pelo PO e identidade visual | Samuel (PO) | Aceita |
-| [DL-11](#dl-11--publicação-no-ar-até-a-avaliação-de-computação-em-nuvem) | 30/11/2026 | Publicação no ar até a avaliação de Computação em Nuvem | Samuel (PO) | Aceita |
-| [DL-12](#dl-12--memória-da-produção-perto-do-limite-manter-a-v101-e-compactar-na-v11) | 30/11/2026 | Memória da produção perto do limite: manter a v1.0.1 e compactar na v1.1 | Samuel (PO) | Aceita |
+| [DL-11](#dl-11--publicação-no-ar-até-a-avaliação-de-computação-em-nuvem) | 30/11/2026 | Publicação no ar até a avaliação de Computação em Nuvem | Samuel (PO) | Cumprida; encerrada pela DL-13 |
+| [DL-12](#dl-12--memória-da-produção-perto-do-limite-manter-a-v101-e-compactar-na-v11) | 30/11/2026 | Memória da produção perto do limite: manter a v1.0.1 e compactar na v1.1 | Samuel (PO) | Aceita; item 2 (v1.1) não executado, ver DL-13 |
+| [DL-13](#dl-13--encerramento-acadêmico-do-projeto-e-desligamento-da-publicação) | 14/12/2026 | Encerramento acadêmico do projeto e desligamento da publicação | Samuel (PO) | Aceita |
 
 ---
 
@@ -705,8 +706,9 @@ apagada: quando muda, a entrada antiga recebe "substituída por DL-xx".
 
 - **Data:** 30/11/2026
 - **Responsável:** Samuel Silva de Rezende (Product Owner, dono da conta do Replit)
-- **Situação:** aceita; substitui o item "depois da banca, decidir entre manter ou
-  desligar" de `docs/av6/nuvem.md`, seção 6
+- **Situação:** aceita e cumprida; substitui o item "depois da banca, decidir entre manter
+  ou desligar" de `docs/av6/nuvem.md`, seção 6. A avaliação de Computação em Nuvem saiu em
+  14/12/2026, e o desligamento ficou registrado na DL-13
 - **Contexto:** em 26/11/2026, a disciplina de Computação em Nuvem publicou o Checklist
   Unificado de Entrega Final (issue #43, seção 1). A entrega é um PDF único até
   11/12/2026, e a conferência final exige a URL pública e o health check **ativos durante
@@ -761,3 +763,36 @@ apagada: quando muda, a entrada antiga recebe "substituída por DL-xx".
      v1.1.
 - **Evidência:** `docs/deploy/evidencias/painel-2026-11-30/06-monitoramento-cpu-memoria-6h.jpg`,
   `docs/deploy/replit.md` (antes × depois), `app/ui.py` (`congelar`).
+
+## DL-13 — Encerramento acadêmico do projeto e desligamento da publicação
+
+- **Data:** 14/12/2026
+- **Responsável:** Samuel Silva de Rezende (Product Owner, dono da conta do Replit)
+- **Situação:** aceita; cumpre o item 1 da DL-11 ("o desligamento só acontece depois da nota
+  publicada, e é registrado numa DL nova")
+- **Contexto:** em 14/12/2026, a entrega final de Computação em Nuvem foi avaliada (nota
+  97/100), última avaliação que dependia da URL pública e do health check ativos. As
+  avaliações do Projeto Aplicado III que dependiam do produto no ar já tinham saído (AV4 em
+  01/12, AV7 em 01/12 e AV6 em 03/12/2026). A AV5.3 (portfólio de divulgação) foi entregue
+  em 01/12/2026 e ainda não tinha nota nesta data; as evidências dela (prints da publicação
+  e do produto) ficam no relatório entregue e em `docs/av5/`. Manter a publicação ligada
+  custaria cerca de US$ 0,52 por dia (DL-11) sem uso acadêmico.
+- **Decisão:**
+  1. **Cancelar a publicação no Replit** (Reserved VM compartilhada) em 14/12/2026, pela
+     opção "Cancelar publicação" do painel de publicação, e não "Pausar": a pausa tira o app
+     do ar, mas mantém o faturamento da VM. O link
+     <https://radarenem-projetoaplicado3-kirasapiens.replit.app> sai do ar. O projeto
+     privado do Replit (código e artefatos) fica guardado, sem publicação.
+  2. **Desligar o agendamento do monitor externo**
+     (`.github/workflows/monitor-producao.yml`): sem o app no ar, ele falharia a cada 3
+     horas. O disparo manual (`workflow_dispatch`) continua, para uma eventual reativação.
+  3. **Não fazer a v1.1** prevista no item 2 da DL-12 (compactar os artefatos em memória). A
+     ideia fica registrada para quem continuar o projeto.
+  4. **Manter o repositório público** como registro acadêmico e portfólio da equipe, sem
+     novas funcionalidades. O encerramento, as notas e as lições ficam em
+     [`docs/encerramento.md`](../encerramento.md).
+  5. **Reativação, se um dia for preciso:** gerar os artefatos com o ETL a partir dos
+     microdados públicos do INEP (`README.md`, Pipeline de dados), publicar pelo
+     `docs/deploy/replit.md` e reativar o agendamento do monitor.
+- **Evidência:** `docs/encerramento.md`; `RUNBOOK.md`, seção 12; histórico da aba Actions
+  (última execução agendada do monitor antes do desligamento).
