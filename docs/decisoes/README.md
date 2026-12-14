@@ -785,12 +785,15 @@ apagada: quando muda, a entrada antiga recebe "substituída por DL-xx".
      privado do Replit (código e artefatos) fica guardado, sem publicação.
   2. **Desligar o agendamento do monitor externo**
      (`.github/workflows/monitor-producao.yml`): sem o app no ar, ele falharia a cada 3
-     horas. O disparo manual (`workflow_dispatch`) continua, para uma eventual reativação.
+     horas; o workflow também é desativado na aba Actions. O disparo manual
+     (`workflow_dispatch`) fica no arquivo, para uma eventual reativação.
   3. **Não fazer a v1.1** prevista no item 2 da DL-12 (compactar os artefatos em memória). A
      ideia fica registrada para quem continuar o projeto.
   4. **Manter o repositório público** como registro acadêmico e portfólio da equipe, sem
-     novas funcionalidades. O encerramento, as notas e as lições ficam em
-     [`docs/encerramento.md`](../encerramento.md).
+     novas funcionalidades. O encerramento completo (linha do tempo, entregas, notas,
+     feedback dos professores na íntegra, lições, números do projeto, custo final e
+     situação de cada recurso) fica em [`docs/encerramento.md`](../encerramento.md). O
+     registro das notas e dos feedbacks no repositório público foi decisão do PO.
   5. **Reativação, se um dia for preciso:** gerar os artefatos com o ETL a partir dos
      microdados públicos do INEP (`README.md`, Pipeline de dados), publicar pelo
      `docs/deploy/replit.md` e reativar o agendamento do monitor.
