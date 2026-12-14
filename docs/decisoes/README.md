@@ -773,10 +773,8 @@ apagada: quando muda, a entrada antiga recebe "substituída por DL-xx".
 - **Contexto:** em 14/12/2026, a entrega final de Computação em Nuvem foi avaliada (nota
   97/100), última avaliação que dependia da URL pública e do health check ativos. As
   avaliações do Projeto Aplicado III que dependiam do produto no ar já tinham saído (AV4 em
-  01/12, AV7 em 01/12 e AV6 em 03/12/2026). A AV5.3 (portfólio de divulgação) foi entregue
-  em 01/12/2026 e ainda não tinha nota nesta data; as evidências dela (prints da publicação
-  e do produto) ficam no relatório entregue e em `docs/av5/`. Manter a publicação ligada
-  custaria cerca de US$ 0,52 por dia (DL-11) sem uso acadêmico.
+  01/12, AV7 em 01/12 e AV6 em 03/12/2026). Manter a publicação ligada custaria cerca de
+  US$ 0,52 por dia (DL-11) sem uso acadêmico.
 - **Decisão:**
   1. **Cancelar a publicação no Replit** (Reserved VM compartilhada) em 14/12/2026, pela
      opção "Cancelar publicação" do painel de publicação, e não "Pausar": a pausa tira o app

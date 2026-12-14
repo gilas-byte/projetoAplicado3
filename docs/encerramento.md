@@ -117,10 +117,9 @@ hospedagem.
 | AV4: problema comparativo individual | 15% | 24/11/2026 | 18/11/2026 | **100/100** | 01/12/2026 | [`docs/av4/`](av4/); tags `av4-*` |
 | AV6: relatório final do produto de dados | 20% | 24/11/2026 | 24/11/2026 | **95/100** | 03/12/2026 | [`docs/av6/`](av6/) |
 | AV7: apresentação final para a banca | 20% | 01/12/2026 | 01/12/2026 | **100/100** | 01/12/2026 | [`docs/apresentacao/`](apresentacao/) |
-| AV5.3: portfólio de divulgação extensionista (3ª publicação) | — | 02/12/2026 | 01/12/2026 | aguardando nota em 14/12/2026 | — | [`docs/av5/`](av5/) |
 
-As demais atividades da unidade curricular (plano de trabalho, AV2, AV3 e publicações de
-divulgação anteriores) não têm a nota registrada aqui.
+As demais atividades da unidade curricular (plano de trabalho, AV2, AV3 e as publicações de
+divulgação extensionista) não têm a nota registrada aqui.
 
 ### Computação em Nuvem (professor Felipe de Sousa Sovernigo)
 
@@ -287,18 +286,17 @@ para não falhar a cada 3 horas com o app fora do ar.
 | Proteção da `main` | Ruleset `proteger-main` ativo (PR, 1 aprovação e CI obrigatórios) |
 | Versões | Última publicada: **v1.0.1** (`c212a7f`) |
 | Microdados e artefatos | Fora do Git, como sempre (R1), nos computadores da equipe; podem ser refeitos com o ETL a partir dos zips do INEP |
-| Publicação da AV5.3 no LinkedIn | No ar (<https://lnkd.in/p/dqf49gjF>) |
+| Publicação de divulgação no LinkedIn | No ar, no perfil do Samuel (<https://lnkd.in/p/dhbaTJBJ>); Vinícius e Guilherme republicam no perfil de cada um em 14 ou 15/12/2026 |
 
 ## 11. O que ficou de fora
 
 | Item | Situação |
 | --- | --- |
-| Nota da AV5.3 | Aguardando avaliação em 14/12/2026 |
-| Republicações da AV5.3 por Vinícius e Guilherme | Combinadas para depois que o alcance da publicação original caísse; ficam a critério de cada um |
+| Republicação da publicação de divulgação | Vinícius e Guilherme republicam no LinkedIn, em 14 ou 15/12/2026, a publicação do Samuel (<https://lnkd.in/p/dhbaTJBJ>) |
 | v1.1: compactar os artefatos em memória (DL-12, item 2) | Não feita; registrada como ideia |
 | Resíduo das senhas de laboratório nos PRs #41 e #42 | Senhas invalidadas; as referências dos PRs fechados só podem ser apagadas pelo suporte do GitHub |
 | Branches já integradas (41 no GitHub em 14/12/2026, além da `main`) | A apagar depois do merge deste PR (`Computação-em-Nuvem/entrega-final/limpeza.md`, seção 3) |
-| Arquivamento do repositório | Opcional, pelo dono (Settings → Archive this repository), depois da nota da AV5.3 |
+| Arquivamento do repositório | Opcional, pelo dono (Settings → Archive this repository), depois do merge deste PR |
 
 ## 12. Como reativar ou continuar
 
