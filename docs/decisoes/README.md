@@ -794,5 +794,9 @@ apagada: quando muda, a entrada antiga recebe "substituída por DL-xx".
   5. **Reativação, se um dia for preciso:** gerar os artefatos com o ETL a partir dos
      microdados públicos do INEP (`README.md`, Pipeline de dados), publicar pelo
      `docs/deploy/replit.md` e reativar o agendamento do monitor.
-- **Evidência:** `docs/encerramento.md`; `RUNBOOK.md`, seção 12; histórico da aba Actions
-  (última execução agendada do monitor antes do desligamento).
+- **Custo final:** US$ 14,43 de uso do projeto no Replit, do início da publicação (19/11) ao
+  cancelamento (14/12/2026): US$ 12,52 de hospedagem, US$ 1,53 do Agent e US$ 0,37 de
+  tráfego (painel de Uso, por projeto).
+- **Evidência:** `docs/deploy/evidencias/encerramento-2026-12-14/` (confirmação do
+  cancelamento, status "Não publicado" e custo total no painel do Replit); `docs/encerramento.md`;
+  `RUNBOOK.md`, seção 12; histórico da aba Actions.

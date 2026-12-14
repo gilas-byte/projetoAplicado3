@@ -82,13 +82,31 @@ Outras lições do projeto, registradas nas decisões e nos relatórios:
 
 | Recurso | Situação em 14/12/2026 |
 | --- | --- |
-| Publicação no Replit (Reserved VM) | **Cancelada** pelo PO ("Cancelar publicação", que encerra a cobrança da VM); o link público não responde mais |
+| Publicação no Replit (Reserved VM) | **Cancelada** pelo PO em 14/12/2026 ("Cancelar publicação", que encerra a cobrança da VM); status "Não publicado" ([prints](deploy/evidencias/encerramento-2026-12-14/)) |
 | Projeto privado no Replit (código e artefatos) | Guardado, sem publicação |
 | Monitor externo (GitHub Actions) | Agendamento removido; só disparo manual |
 | Repositório no GitHub | Público, como registro acadêmico e portfólio; sem novas funcionalidades |
 | Versões | Última: **v1.0.1** (tags `v1.0-beta`, `v1.0` e `v1.0.1`) |
 | Microdados e artefatos | Fora do Git, como sempre (R1); podem ser refeitos com o ETL a partir dos zips do INEP |
 | Publicação da AV5.3 no LinkedIn | No ar (<https://lnkd.in/p/dqf49gjF>); republicações dos demais integrantes, se houver, ficam a critério de cada um |
+
+## Custo final da hospedagem
+
+No painel de Uso do Replit, por projeto, em 14/12/2026, depois do cancelamento
+([print](deploy/evidencias/encerramento-2026-12-14/03-custo-total-do-projeto.png)):
+
+| Recurso | Custo |
+| --- | --- |
+| Hospedagem do projeto (Reserved VM) | US$ 12,52 |
+| IA (Agent do Replit, configuração da publicação) | US$ 1,53 |
+| Tráfego e dados | US$ 0,37 |
+| Armazenamento | US$ 0,00 |
+| **Total** | **US$ 14,43** |
+
+Os US$ 12,52 de hospedagem correspondem a cerca de 602 horas a US$ 0,0208 por hora, ou seja,
+os cerca de 25 dias em que a VM ficou ligada, de 19/11 a 14/12/2026. O custo ficou dentro
+dos créditos mensais do plano Core do PO, com a recarga automática desativada; não houve
+cobrança além dos créditos.
 
 ## Ideias para quem continuar
 
